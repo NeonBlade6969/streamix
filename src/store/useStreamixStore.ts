@@ -13,6 +13,21 @@ import {
 export type ThemeMode = "oled" | "midnight";
 export type GridDensity = "comfortable" | "compact";
 export type ViewingMode = "standard" | "theater" | "ambient" | "zen";
+export type ProfileAvatarIcon =
+  | "user"
+  | "sparkles"
+  | "film"
+  | "gamepad"
+  | "shield"
+  | "crown"
+  | "flame";
+export type ProfileAvatarColor =
+  | "violet"
+  | "cyan"
+  | "emerald"
+  | "rose"
+  | "amber"
+  | "indigo";
 
 export interface StreamixPreferences {
   themeMode: ThemeMode;
@@ -25,7 +40,7 @@ export interface StreamixPreferences {
   displayName: string;
 }
 
-interface StreamixPersistedState {
+export interface UserProfileData {
   continueWatching: ContinueWatchingItem[];
   watchlist: UserLibraryItem[];
   favorites: UserLibraryItem[];
@@ -34,6 +49,44 @@ interface StreamixPersistedState {
   customCollections: CustomCollection[];
   recentSearches: string[];
   preferences: StreamixPreferences;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  avatarIcon: ProfileAvatarIcon;
+  avatarColor: ProfileAvatarColor;
+  isKids: boolean;
+  createdAt: number;
+  data: UserProfileData;
+}
+
+interface StreamixPersistedState {
+  profiles: UserProfile[];
+  activeProfileId: string;
+
+  continueWatching: ContinueWatchingItem[];
+  watchlist: UserLibraryItem[];
+  favorites: UserLibraryItem[];
+  watchHistory: WatchHistoryEntry[];
+  watchedEpisodes: Record<string, boolean>;
+  customCollections: CustomCollection[];
+  recentSearches: string[];
+  preferences: StreamixPreferences;
+
+  switchProfile: (profileId: string) => void;
+  createProfile: (input: {
+    name: string;
+    avatarIcon: ProfileAvatarIcon;
+    avatarColor: ProfileAvatarColor;
+    isKids: boolean;
+    switchImmediately?: boolean;
+  }) => string;
+  updateProfile: (
+    profileId: string,
+    patch: Partial<Pick<UserProfile, "name" | "avatarIcon" | "avatarColor" | "isKids">>
+  ) => void;
+  deleteProfile: (profileId: string) => boolean;
 
   upsertContinueWatching: (item: ContinueWatchingItem) => void;
   removeContinueWatching: (id: number, mediaType: "movie" | "tv" | "anime") => void;
@@ -69,12 +122,69 @@ const DEFAULT_PREFERENCES: StreamixPreferences = {
   defaultProvider: "vidlink",
   vidlinkPlayer: "default",
   viewingMode: "standard",
-  displayName: "Streamix Guest",
+  displayName: "Main Profile",
 };
+
+function createEmptyProfileData(
+  displayName = "Streamix Guest",
+  safeMode = false
+): UserProfileData {
+  return {
+    continueWatching: [],
+    watchlist: [],
+    favorites: [],
+    watchHistory: [],
+    watchedEpisodes: {},
+    customCollections: [],
+    recentSearches: [],
+    preferences: {
+      ...DEFAULT_PREFERENCES,
+      displayName,
+      safeMode,
+    },
+  };
+}
+
+function snapshotCurrentData(state: StreamixPersistedState): UserProfileData {
+  return {
+    continueWatching: state.continueWatching,
+    watchlist: state.watchlist,
+    favorites: state.favorites,
+    watchHistory: state.watchHistory,
+    watchedEpisodes: state.watchedEpisodes,
+    customCollections: state.customCollections,
+    recentSearches: state.recentSearches,
+    preferences: state.preferences,
+  };
+}
+
+const INITIAL_PROFILES: UserProfile[] = [
+  {
+    id: "profile_main",
+    name: "Main Profile",
+    avatarIcon: "crown",
+    avatarColor: "violet",
+    isKids: false,
+    createdAt: 1700000000000,
+    data: createEmptyProfileData("Main Profile", false),
+  },
+  {
+    id: "profile_kids",
+    name: "Kids",
+    avatarIcon: "shield",
+    avatarColor: "cyan",
+    isKids: true,
+    createdAt: 1700000000001,
+    data: createEmptyProfileData("Kids", true),
+  },
+];
 
 export const useStreamixStore = create<StreamixPersistedState>()(
   persist(
     (set, get) => ({
+      profiles: INITIAL_PROFILES,
+      activeProfileId: "profile_main",
+
       continueWatching: [],
       watchlist: [],
       favorites: [],
@@ -83,6 +193,159 @@ export const useStreamixStore = create<StreamixPersistedState>()(
       customCollections: [],
       recentSearches: [],
       preferences: DEFAULT_PREFERENCES,
+
+      switchProfile: (profileId) =>
+        set((state) => {
+          if (profileId === state.activeProfileId) return state;
+          const target = state.profiles.find((p) => p.id === profileId);
+          if (!target) return state;
+
+          const currentSnapshot = snapshotCurrentData(state);
+          const updatedProfiles = state.profiles.map((p) =>
+            p.id === state.activeProfileId ? { ...p, data: currentSnapshot } : p
+          );
+
+          const nextData = target.data || createEmptyProfileData(target.name, target.isKids);
+          return {
+            profiles: updatedProfiles,
+            activeProfileId: target.id,
+            continueWatching: nextData.continueWatching,
+            watchlist: nextData.watchlist,
+            favorites: nextData.favorites,
+            watchHistory: nextData.watchHistory,
+            watchedEpisodes: nextData.watchedEpisodes,
+            customCollections: nextData.customCollections,
+            recentSearches: nextData.recentSearches,
+            preferences: {
+              ...DEFAULT_PREFERENCES,
+              ...nextData.preferences,
+              safeMode: target.isKids ? true : nextData.preferences.safeMode,
+              displayName: target.name,
+            },
+          };
+        }),
+
+      createProfile: ({
+        name,
+        avatarIcon,
+        avatarColor,
+        isKids,
+        switchImmediately = true,
+      }) => {
+        const cleanName = name.trim().slice(0, 24) || "New Profile";
+        const newId = `profile_${Date.now().toString(36)}_${Math.random()
+          .toString(36)
+          .slice(2, 6)}`;
+        const newProfile: UserProfile = {
+          id: newId,
+          name: cleanName,
+          avatarIcon,
+          avatarColor,
+          isKids,
+          createdAt: Date.now(),
+          data: createEmptyProfileData(cleanName, isKids),
+        };
+
+        set((state) => {
+          const currentSnapshot = snapshotCurrentData(state);
+          const updatedProfiles = [
+            ...state.profiles.map((p) =>
+              p.id === state.activeProfileId ? { ...p, data: currentSnapshot } : p
+            ),
+            newProfile,
+          ];
+
+          if (!switchImmediately) {
+            return { profiles: updatedProfiles };
+          }
+
+          return {
+            profiles: updatedProfiles,
+            activeProfileId: newId,
+            continueWatching: newProfile.data.continueWatching,
+            watchlist: newProfile.data.watchlist,
+            favorites: newProfile.data.favorites,
+            watchHistory: newProfile.data.watchHistory,
+            watchedEpisodes: newProfile.data.watchedEpisodes,
+            customCollections: newProfile.data.customCollections,
+            recentSearches: newProfile.data.recentSearches,
+            preferences: newProfile.data.preferences,
+          };
+        });
+
+        return newId;
+      },
+
+      updateProfile: (profileId, patch) =>
+        set((state) => {
+          const updatedProfiles = state.profiles.map((p) => {
+            if (p.id !== profileId) return p;
+            const nextName = patch.name !== undefined ? patch.name.trim().slice(0, 24) || p.name : p.name;
+            const nextKids = patch.isKids !== undefined ? patch.isKids : p.isKids;
+            return {
+              ...p,
+              ...patch,
+              name: nextName,
+              isKids: nextKids,
+              data: {
+                ...p.data,
+                preferences: {
+                  ...p.data.preferences,
+                  displayName: nextName,
+                  safeMode: nextKids ? true : p.data.preferences.safeMode,
+                },
+              },
+            };
+          });
+
+          const isActive = profileId === state.activeProfileId;
+          if (!isActive) return { profiles: updatedProfiles };
+
+          const activeUpdated = updatedProfiles.find((p) => p.id === profileId);
+          return {
+            profiles: updatedProfiles,
+            preferences: activeUpdated
+              ? {
+                  ...state.preferences,
+                  displayName: activeUpdated.name,
+                  safeMode: activeUpdated.isKids ? true : state.preferences.safeMode,
+                }
+              : state.preferences,
+          };
+        }),
+
+      deleteProfile: (profileId) => {
+        const state = get();
+        if (state.profiles.length <= 1) return false;
+        const remaining = state.profiles.filter((p) => p.id !== profileId);
+        if (remaining.length === state.profiles.length) return false;
+
+        if (state.activeProfileId !== profileId) {
+          set({ profiles: remaining });
+          return true;
+        }
+
+        const fallback = remaining[0];
+        const nextData = fallback.data || createEmptyProfileData(fallback.name, fallback.isKids);
+        set({
+          profiles: remaining,
+          activeProfileId: fallback.id,
+          continueWatching: nextData.continueWatching,
+          watchlist: nextData.watchlist,
+          favorites: nextData.favorites,
+          watchHistory: nextData.watchHistory,
+          watchedEpisodes: nextData.watchedEpisodes,
+          customCollections: nextData.customCollections,
+          recentSearches: nextData.recentSearches,
+          preferences: {
+            ...DEFAULT_PREFERENCES,
+            ...nextData.preferences,
+            safeMode: fallback.isKids ? true : nextData.preferences.safeMode,
+            displayName: fallback.name,
+          },
+        });
+        return true;
+      },
 
       upsertContinueWatching: (item) =>
         set((state) => {
@@ -246,10 +509,15 @@ export const useStreamixStore = create<StreamixPersistedState>()(
 
       exportDataJson: () => {
         const s = get();
+        const syncedProfiles = s.profiles.map((p) =>
+          p.id === s.activeProfileId ? { ...p, data: snapshotCurrentData(s) } : p
+        );
         return JSON.stringify(
           {
-            version: 1,
+            version: 2,
             exportedAt: new Date().toISOString(),
+            activeProfileId: s.activeProfileId,
+            profiles: syncedProfiles,
             continueWatching: s.continueWatching,
             watchlist: s.watchlist,
             favorites: s.favorites,
@@ -270,6 +538,13 @@ export const useStreamixStore = create<StreamixPersistedState>()(
             return { ok: false, error: "Invalid JSON structure." };
           }
           set((state) => ({
+            profiles: Array.isArray(parsed.profiles)
+              ? (parsed.profiles as UserProfile[])
+              : state.profiles,
+            activeProfileId:
+              typeof parsed.activeProfileId === "string"
+                ? parsed.activeProfileId
+                : state.activeProfileId,
             continueWatching: Array.isArray(parsed.continueWatching)
               ? (parsed.continueWatching as ContinueWatchingItem[])
               : state.continueWatching,
@@ -306,6 +581,10 @@ export const useStreamixStore = create<StreamixPersistedState>()(
     {
       name: "streamix-storage-v1",
       partialize: (state) => ({
+        profiles: state.profiles.map((p) =>
+          p.id === state.activeProfileId ? { ...p, data: snapshotCurrentData(state) } : p
+        ),
+        activeProfileId: state.activeProfileId,
         continueWatching: state.continueWatching,
         watchlist: state.watchlist,
         favorites: state.favorites,
@@ -331,10 +610,12 @@ interface UiState {
   isSearchOpen: boolean;
   isShortcutsOpen: boolean;
   isInsightsOpen: boolean;
+  isProfilesOpen: boolean;
   toasts: ToastItem[];
   setSearchOpen: (open: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
   setInsightsOpen: (open: boolean) => void;
+  setProfilesOpen: (open: boolean) => void;
   pushToast: (toast: Omit<ToastItem, "id" | "durationMs"> & { durationMs?: number }) => void;
   dismissToast: (id: string) => void;
 }
@@ -343,10 +624,12 @@ export const useUiStore = create<UiState>((set) => ({
   isSearchOpen: false,
   isShortcutsOpen: false,
   isInsightsOpen: false,
+  isProfilesOpen: false,
   toasts: [],
   setSearchOpen: (open) => set({ isSearchOpen: open }),
   setShortcutsOpen: (open) => set({ isShortcutsOpen: open }),
   setInsightsOpen: (open) => set({ isInsightsOpen: open }),
+  setProfilesOpen: (open) => set({ isProfilesOpen: open }),
   pushToast: (toast) => {
     const id = `toast_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
     const durationMs = toast.durationMs ?? 3800;

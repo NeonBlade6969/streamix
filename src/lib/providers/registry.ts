@@ -67,6 +67,31 @@ export const PROVIDERS: ProviderDefinition[] = [
     },
   },
   {
+    id: "nexstream",
+    name: "NexStream",
+    shortLabel: "NexStream",
+    description: "Dedicated high-speed API-authenticated player via CodeSpecters.",
+    origin: "https://api.codespecters.com",
+    badges: ["API Key", "HD/4K", "Fast"],
+    capabilities: {
+      movie: true,
+      tv: true,
+      anime: true,
+      live: false,
+      twoWaySync: false,
+      progressEvents: false,
+      customSubtitles: false,
+      resumeAt: false,
+    },
+    buildUrl: (p: ProviderBuildParams) => {
+      const isTv = p.mediaType === "tv" || p.mediaType === "anime";
+      const path = isTv
+        ? `https://api.codespecters.com/embed/tv/${p.tmdbId ?? ""}/${p.season || 1}/${p.episode || 1}`
+        : `https://api.codespecters.com/embed/movie/${p.tmdbId ?? ""}`;
+      return path;
+    },
+  },
+  {
     id: "streambetter",
     name: "StreamBetter",
     shortLabel: "StreamBetter",

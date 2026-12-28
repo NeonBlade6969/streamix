@@ -2,6 +2,7 @@ export type MediaType = "movie" | "tv" | "anime" | "live";
 
 export type ProviderId =
   | "vidlink"
+  | "nexstream"
   | "streambetter"
   | "vidapi"
   | "vidsrc"
