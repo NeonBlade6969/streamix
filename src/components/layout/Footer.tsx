@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useStreamixStore } from "@/store/useStreamixStore";
+import { StreamixLogoMark } from "@/components/ui/BrandIcons";
 
 export function Footer() {
   const pathname = usePathname();
@@ -18,11 +19,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div className="space-y-3">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <img
-              src="/brand/streamix-logo.png"
-              alt="Streamix"
-              className="h-6 w-auto object-contain"
-            />
+            <StreamixLogoMark className="h-6 w-auto" />
           </Link>
           <p className="max-w-md text-xs leading-relaxed text-slate-400">
             Streamix unifies 10 multi-source playback engines, MAL anime mapping,

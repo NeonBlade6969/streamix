@@ -22,6 +22,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000"
+  ),
   title: "Streamix — Movies, Series, Anime & Live Streaming",
   description:
     "Flagship multi-provider streaming platform for Movies, TV Shows, Anime, and Live TV/Sports with P2P Watch Together.",

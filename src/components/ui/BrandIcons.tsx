@@ -138,3 +138,64 @@ export function QualityTagSvg({ label = "4K UHD" }: { label?: string }) {
     </span>
   );
 }
+
+export function StreamixLogoMark({ className = "h-7 w-auto" }: { className?: string }) {
+  const [failed, setFailed] = React.useState(false);
+
+  if (!failed) {
+    return (
+      <img
+        src="/brand/streamix-logo.png"
+        alt="Streamix"
+        onError={() => setFailed(true)}
+        className={`${className} object-contain`}
+      />
+    );
+  }
+
+  return (
+    <span className="inline-flex items-center gap-2 select-none">
+      <svg viewBox="0 0 40 36" fill="none" className="h-7 w-8 shrink-0" aria-hidden="true">
+        <path
+          d="M22 3L6 13.5C4.5 14.5 4.5 16.5 6 17.5L18 25V19L11.5 15.5L22 9V3Z"
+          fill="#F8FAFC"
+        />
+        <path
+          d="M18 11L32 19.5C33.5 20.5 33.5 22.5 32 23.5L14 34L18 27L26.5 21.5L18 16.5V11Z"
+          fill="#7C3AED"
+        />
+      </svg>
+      <span className="font-display text-xl font-extrabold italic tracking-tight text-white">
+        Stream<span className="text-violet-500">ix</span>
+      </span>
+    </span>
+  );
+}
+
+export function StreamixIconMark({ className = "h-8 w-8" }: { className?: string }) {
+  const [failed, setFailed] = React.useState(false);
+
+  if (!failed) {
+    return (
+      <img
+        src="/brand/streamix-icon.png"
+        alt="Streamix"
+        onError={() => setFailed(true)}
+        className={`${className} object-contain`}
+      />
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 40 36" fill="none" className={className} aria-label="Streamix">
+      <path
+        d="M22 3L6 13.5C4.5 14.5 4.5 16.5 6 17.5L18 25V19L11.5 15.5L22 9V3Z"
+        fill="#F8FAFC"
+      />
+      <path
+        d="M18 11L32 19.5C33.5 20.5 33.5 22.5 32 23.5L14 34L18 27L26.5 21.5L18 16.5V11Z"
+        fill="#7C3AED"
+      />
+    </svg>
+  );
+}

@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useStreamixStore, useUiStore } from "@/store/useStreamixStore";
 import { cn, generateRoomCode } from "@/lib/utils";
+import { StreamixIconMark, StreamixLogoMark } from "@/components/ui/BrandIcons";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
@@ -89,16 +90,12 @@ export function Navbar() {
           <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-6">
               <Link href="/" className="group flex items-center gap-2.5 shrink-0">
-                <img
-                  src="/brand/streamix-logo.png"
-                  alt="Streamix"
-                  className="hidden h-7 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03] sm:block"
-                />
-                <img
-                  src="/brand/streamix-icon.png"
-                  alt="Streamix"
-                  className="h-8 w-8 object-contain sm:hidden"
-                />
+                <span className="hidden transition-transform duration-200 group-hover:scale-[1.03] sm:block">
+                  <StreamixLogoMark className="h-7 w-auto" />
+                </span>
+                <span className="sm:hidden">
+                  <StreamixIconMark className="h-8 w-8" />
+                </span>
               </Link>
 
               <nav className="hidden lg:flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.02] p-1">
