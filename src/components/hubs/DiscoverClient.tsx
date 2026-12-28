@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Compass, SlidersHorizontal, RotateCcw, Loader2 } from "lucide-react";
 import { discoverMedia, filterSafeItems, getGenres } from "@/lib/tmdb";
 import { useStreamixStore } from "@/store/useStreamixStore";
@@ -156,24 +157,34 @@ export function DiscoverClient() {
 
         <div className="flex items-center gap-2">
           <div className="flex rounded-xl border border-white/10 bg-[#0C0C12] p-1 text-xs">
-            {(["movie", "tv"] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => {
-                  setMediaType(t);
-                  setSelectedGenres([]);
-                }}
-                className={cn(
-                  "rounded-lg px-4 py-1.5 font-semibold transition",
-                  mediaType === t
-                    ? "bg-violet-600 text-white"
-                    : "text-slate-400 hover:text-white"
-                )}
-              >
-                {t === "movie" ? "Movies" : "TV Shows"}
-              </button>
-            ))}
+            {(["movie", "tv"] as const).map((t) => {
+              const active = mediaType === t;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setMediaType(t);
+                    setSelectedGenres([]);
+                  }}
+                  className={cn(
+                    "relative rounded-lg px-4 py-1.5 font-semibold transition-colors",
+                    active ? "text-white" : "text-slate-400 hover:text-white"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="discover-type-pill"
+                      transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                      className="absolute inset-0 rounded-lg bg-violet-600/35 border border-violet-500/50 will-change-transform"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {t === "movie" ? "Movies" : "TV Shows"}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <button
@@ -187,12 +198,14 @@ export function DiscoverClient() {
         </div>
       </div>
 
+      {/* Filters Panel */}
       <div className="surface-card space-y-5 rounded-3xl p-5 sm:p-6">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
           <SlidersHorizontal className="h-3.5 w-3.5 text-violet-400" />
           Genres & Parameters
         </div>
 
+        {/* Multi-select Genre Pills */}
         <div className="flex flex-wrap gap-2">
           {(genresRes?.genres || []).map((g) => {
             const active = selectedGenres.includes(g.id);
@@ -214,6 +227,7 @@ export function DiscoverClient() {
           })}
         </div>
 
+        {/* Sliders & Dropdowns */}
         <div className="grid grid-cols-1 gap-5 border-t border-white/[0.06] pt-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
             <div className="flex justify-between text-xs">
@@ -316,6 +330,7 @@ export function DiscoverClient() {
         </div>
       </div>
 
+      {/* Results Grid */}
       {isLoading ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {Array.from({ length: 18 }).map((_, i) => (

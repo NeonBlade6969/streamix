@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Sparkles, Calendar, CheckCircle2 } from "lucide-react";
 import { discoverMedia, filterSafeItems } from "@/lib/tmdb";
 import { TmdbMediaItem } from "@/types/media";
@@ -69,6 +70,7 @@ export function AnimeHubClient({
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+      {/* Header Banner */}
       <div className="surface-card relative overflow-hidden rounded-3xl p-6 sm:p-8">
         <div className="violet-bloom pointer-events-none absolute inset-0" />
         <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -86,6 +88,7 @@ export function AnimeHubClient({
             </p>
           </div>
 
+          {/* Sub / Dub Preference Switch */}
           <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-black/50 p-3.5">
             <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
               <CheckCircle2 className="h-3.5 w-3.5 text-violet-400" />
@@ -112,51 +115,71 @@ export function AnimeHubClient({
         </div>
       </div>
 
+      {/* Category Tabs & Seasonal Filter */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0C0C12] p-1">
           {[
             { id: "series", label: "Popular Series" },
             { id: "top", label: "Top Rated" },
             { id: "movies", label: "Anime Films" },
-          ].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id as "series" | "top" | "movies")}
-              className={cn(
-                "rounded-lg px-3.5 py-1.5 text-xs font-semibold transition",
-                tab === t.id
-                  ? "bg-violet-600 text-white"
-                  : "text-slate-400 hover:text-white"
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
+          ].map((t) => {
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id as "series" | "top" | "movies")}
+                className={cn(
+                  "relative rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                  active ? "text-white" : "text-slate-400 hover:text-white"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="anime-tab-pill"
+                    transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                    className="absolute inset-0 rounded-lg bg-violet-600/35 border border-violet-500/50 will-change-transform"
+                  />
+                )}
+                <span className="relative z-10">{t.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {tab !== "movies" && (
           <div className="flex flex-wrap items-center gap-1.5">
             <Calendar className="mr-1 h-4 w-4 text-violet-400" />
-            {SEASON_FILTERS.map((sf) => (
-              <button
-                key={sf.id}
-                type="button"
-                onClick={() => setSeasonFilter(sf.id)}
-                className={cn(
-                  "rounded-full border px-3 py-1.5 text-xs transition",
-                  seasonFilter === sf.id
-                    ? "border-violet-500 bg-violet-600/25 text-white"
-                    : "border-white/10 bg-[#0C0C12] text-slate-400 hover:text-white"
-                )}
-              >
-                {sf.label}
-              </button>
-            ))}
+            {SEASON_FILTERS.map((sf) => {
+              const active = seasonFilter === sf.id;
+              return (
+                <button
+                  key={sf.id}
+                  type="button"
+                  onClick={() => setSeasonFilter(sf.id)}
+                  className={cn(
+                    "relative rounded-full border px-3 py-1.5 text-xs transition-colors",
+                    active
+                      ? "border-transparent text-white"
+                      : "border-white/10 bg-[#0C0C12] text-slate-400 hover:text-white"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="anime-season-pill"
+                      transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                      className="absolute inset-0 rounded-full border border-violet-500 bg-violet-600/25 will-change-transform"
+                    />
+                  )}
+                  <span className="relative z-10">{sf.label}</span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
 
+      {/* Grid */}
       {isLoading ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {Array.from({ length: 12 }).map((_, i) => (
@@ -164,7 +187,13 @@ export function AnimeHubClient({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <motion.div
+          key={`${tab}-${seasonFilter}`}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 will-change-[transform,opacity]"
+        >
           {items.map((item) => (
             <MediaCard
               key={item.id}
@@ -173,7 +202,7 @@ export function AnimeHubClient({
               className="w-full"
             />
           ))}
-        </div>
+        </motion.div>
       )}
     </div>
   );

@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { Radio, Play, Tv, Trophy, CalendarClock, ArrowRight } from "lucide-react";
 import { LIVE_CHANNELS } from "@/lib/live-channels";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ export default function LiveHubPage() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-10 px-4 py-10 sm:px-6 lg:px-8">
+      {/* Header */}
       <div className="surface-card relative overflow-hidden rounded-3xl p-6 sm:p-8">
         <div className="violet-bloom pointer-events-none absolute inset-0" />
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -51,6 +53,7 @@ export default function LiveHubPage() {
             </p>
           </div>
 
+          {/* Direct Slug Launcher */}
           <form
             onSubmit={handleCustomLaunch}
             className="w-full max-w-md space-y-2.5 rounded-2xl border border-white/10 bg-black/55 p-4"
@@ -98,6 +101,7 @@ export default function LiveHubPage() {
         </div>
       </div>
 
+      {/* Category Filter Tabs */}
       <div className="flex flex-wrap items-center gap-2">
         {[
           { id: "all", label: "All Feeds", icon: Radio },
@@ -115,19 +119,27 @@ export default function LiveHubPage() {
                 setCategoryFilter(tab.id as "all" | "canal" | "jogo" | "evento")
               }
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition",
+                "relative inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors",
                 active
-                  ? "border-violet-500 bg-violet-600/25 text-white"
+                  ? "border-transparent text-white"
                   : "border-white/10 bg-[#0C0C12] text-slate-400 hover:text-white"
               )}
             >
-              <Icon className="h-3.5 w-3.5" />
-              {tab.label}
+              {active && (
+                <motion.span
+                  layoutId="live-cat-pill"
+                  transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                  className="absolute inset-0 rounded-full border border-violet-500 bg-violet-600/25 will-change-transform"
+                />
+              )}
+              <Icon className="relative z-10 h-3.5 w-3.5" />
+              <span className="relative z-10">{tab.label}</span>
             </button>
           );
         })}
       </div>
 
+      {/* Live Cards Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((channel) => {
           const href = `/watch/live/${encodeURIComponent(channel.slug)}?cat=${channel.category}`;

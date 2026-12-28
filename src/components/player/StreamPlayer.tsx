@@ -131,17 +131,21 @@ export function StreamPlayer({
   } | null>(null);
   const [useFullSeries, setUseFullSeries] = useState(false);
 
+  // Provider auxiliary checks
   const [frembedDomain, setFrembedDomain] = useState("https://frembed.blog");
   const [primeSrcCount, setPrimeSrcCount] = useState<number | null>(null);
   const [superEmbedVip, setSuperEmbedVip] = useState<boolean>(true);
+  const [nexStreamUrl, setNexStreamUrl] = useState<string | null>(null);
   const [streamBetterMirrorUrl, setStreamBetterMirrorUrl] = useState<string | null>(
     null
   );
 
+  // Playback telemetry & Auto-Next
   const [currentTime, setCurrentTime] = useState(initialStartSeconds);
   const [duration, setDuration] = useState(0);
   const [autoNextSeconds, setAutoNextSeconds] = useState<number | null>(null);
 
+  // Watch Party state
   const [roomCode, setRoomCode] = useState<string | null>(initialRoomCode);
   const [partySidebarOpen, setPartySidebarOpen] = useState(Boolean(initialRoomCode));
 
@@ -160,6 +164,7 @@ export function StreamPlayer({
     setAutoNextSeconds(null);
   }, [tmdbId, season, episode, initialStartSeconds]);
 
+  // Fetch dynamic Frembed domain (server-cached for 1 hour)
   useEffect(() => {
     if (activeProviderId !== "frembed") return;
     fetch("/api/frembed/domain")
@@ -170,6 +175,7 @@ export function StreamPlayer({
       .catch(() => {});
   }, [activeProviderId]);
 
+  // Pre-check PrimeSrc available servers
   useEffect(() => {
     if (!tmdbId || mediaType === "live") return;
     const type = mediaType === "movie" ? "movie" : "tv";
@@ -186,6 +192,7 @@ export function StreamPlayer({
       .catch(() => setPrimeSrcCount(null));
   }, [tmdbId, mediaType, season, episode]);
 
+  // Pre-check SuperEmbed VIP availability
   useEffect(() => {
     if (activeProviderId !== "superembed" || !tmdbId || mediaType === "live") return;
     const params = new URLSearchParams({ video_id: String(tmdbId) });
@@ -200,6 +207,26 @@ export function StreamPlayer({
       })
       .catch(() => setSuperEmbedVip(true));
   }, [activeProviderId, tmdbId, mediaType, season, episode]);
+
+  // Resolve NexStream signed embed URL server-side (keeps NEXSTREAM_API_KEY out of client JS)
+  useEffect(() => {
+    if (!tmdbId || mediaType === "live") {
+      setNexStreamUrl(null);
+      return;
+    }
+    const params = new URLSearchParams({
+      mediaType,
+      tmdbId: String(tmdbId),
+      season: String(season),
+      episode: String(episode),
+    });
+    fetch(`/api/providers/nexstream?${params.toString()}`)
+      .then((r) => r.json())
+      .then((data: { embedUrl?: string }) => {
+        if (data.embedUrl) setNexStreamUrl(data.embedUrl);
+      })
+      .catch(() => setNexStreamUrl(null));
+  }, [tmdbId, mediaType, season, episode]);
 
   const activeProvider = getProviderById(activeProviderId);
 
@@ -243,6 +270,7 @@ export function StreamPlayer({
     liveFonte,
   ]);
 
+  // Mandatory StreamBetter 451 Edge-Block HEAD Probe Fallback
   useEffect(() => {
     setStreamBetterMirrorUrl(null);
     if (activeProviderId !== "streambetter") return;
@@ -256,7 +284,9 @@ export function StreamPlayer({
           );
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        // Ignore CORS-opaque network errors unless status explicitly failed
+      });
 
     return () => {
       cancelled = true;
@@ -265,14 +295,17 @@ export function StreamPlayer({
 
   const finalIframeSrc = useMemo(() => {
     const base =
-      activeProviderId === "streambetter" && streamBetterMirrorUrl
-        ? streamBetterMirrorUrl
-        : builtEmbedUrl;
+      activeProviderId === "nexstream" && nexStreamUrl
+        ? nexStreamUrl
+        : activeProviderId === "streambetter" && streamBetterMirrorUrl
+          ? streamBetterMirrorUrl
+          : builtEmbedUrl;
     if (reloadNonce === 0) return base;
     const sep = base.includes("?") ? "&" : "?";
     return `${base}${sep}_r=${reloadNonce}`;
-  }, [activeProviderId, streamBetterMirrorUrl, builtEmbedUrl, reloadNonce]);
+  }, [activeProviderId, nexStreamUrl, streamBetterMirrorUrl, builtEmbedUrl, reloadNonce]);
 
+  // Watch Together P2P Integration
   const handleRemoteCommand = useCallback(
     (action: "play" | "pause" | "seek", seconds?: number) => {
       if (activeProviderId !== "streambetter") return;
@@ -321,6 +354,7 @@ export function StreamPlayer({
     onRemoteTimestampSync: handleRemoteTimestampSync,
   });
 
+  // Record initial Watch History entry when starting playback
   useEffect(() => {
     if (!tmdbId || mediaType === "live") return;
     recordWatchHistory({
@@ -334,6 +368,7 @@ export function StreamPlayer({
     });
   }, [tmdbId, mediaType, title, posterPath, season, episode, recordWatchHistory]);
 
+  // Listen to inbound postMessage events from VidLink, StreamBetter, VidAPI, Frembed
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       const parsed = parseProviderMessage(event, frembedDomain);
@@ -351,6 +386,7 @@ export function StreamPlayer({
         setDuration(parsed.duration);
       }
 
+      // Persist Continue Watching
       if (
         tmdbId &&
         mediaType !== "live" &&
@@ -376,6 +412,7 @@ export function StreamPlayer({
         });
       }
 
+      // Watch Together Auto-Sync broadcast (StreamBetter)
       if (
         roomCode &&
         activeProviderId === "streambetter" &&
@@ -403,6 +440,7 @@ export function StreamPlayer({
         }
       }
 
+      // Mark watched & start Auto-Next countdown on ended
       if (parsed.type === "ended") {
         if (tmdbId && (mediaType === "tv" || mediaType === "anime")) {
           markEpisodeWatched(tmdbId, season, episode, true);
@@ -435,6 +473,7 @@ export function StreamPlayer({
     markEpisodeWatched,
   ]);
 
+  // Auto-Next 10-second countdown timer
   useEffect(() => {
     if (autoNextSeconds === null) return;
     if (autoNextSeconds <= 0) {
@@ -450,6 +489,7 @@ export function StreamPlayer({
     return () => clearTimeout(t);
   }, [autoNextSeconds, nextEpisode, onEpisodeChange]);
 
+  // Keyboard shortcuts for player modes & navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -585,6 +625,7 @@ export function StreamPlayer({
 
   return (
     <div className="relative">
+      {/* Ambient Glow Backdrop */}
       {isAmbient && (
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           <img
@@ -600,6 +641,7 @@ export function StreamPlayer({
         </div>
       )}
 
+      {/* Exit Zen Floating Pill */}
       {isZen && (
         <button
           type="button"
@@ -617,7 +659,9 @@ export function StreamPlayer({
           !isTheater && !isZen && "lg:flex-row lg:items-start"
         )}
       >
+        {/* Main Player Column */}
         <div className="min-w-0 flex-1 space-y-3.5">
+          {/* Responsive Aspect-Video Player Frame (No sandbox attribute) */}
           <div
             className={cn(
               "relative aspect-video w-full overflow-hidden bg-black transition-all duration-300",
@@ -638,6 +682,7 @@ export function StreamPlayer({
               className="h-full w-full border-0"
             />
 
+            {/* Floating P2P SVG Reaction Bursts */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
               <AnimatePresence>
                 {party.floatingReactions.map((rx) => (
@@ -661,6 +706,7 @@ export function StreamPlayer({
               </AnimatePresence>
             </div>
 
+            {/* Ready Check 3...2...1 Countdown Overlay */}
             <AnimatePresence>
               {party.readyCountdown !== null && (
                 <motion.div
@@ -681,6 +727,7 @@ export function StreamPlayer({
               )}
             </AnimatePresence>
 
+            {/* Auto-Next Episode 10s Overlay */}
             <AnimatePresence>
               {autoNextSeconds !== null && nextEpisode && (
                 <motion.div
@@ -745,10 +792,13 @@ export function StreamPlayer({
             </AnimatePresence>
           </div>
 
+          {/* Provider Switcher & Mode Controls Bar (hidden in Zen) */}
           {!isZen && (
             <div className="surface-card space-y-3 rounded-2xl p-3.5 sm:p-4">
+              {/* Top Action Strip */}
               <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.06] pb-3">
                 <div className="flex flex-wrap items-center gap-2">
+                  {/* Viewing Mode Pills */}
                   <div className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-black/40 p-1">
                     {VIEWING_MODES.map((m) => {
                       const Icon = m.icon;
@@ -781,6 +831,7 @@ export function StreamPlayer({
                     })}
                   </div>
 
+                  {/* Episode Quick Nav */}
                   {(mediaType === "tv" || mediaType === "anime") && (
                     <div className="flex items-center gap-1">
                       <button
@@ -811,7 +862,9 @@ export function StreamPlayer({
                   )}
                 </div>
 
+                {/* Right Utilities */}
                 <div className="flex flex-wrap items-center gap-2">
+                  {/* Anime Sub/Dub Toggle */}
                   {mediaType === "anime" && (
                     <div className="flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5 text-[11px]">
                       {(["sub", "dub"] as const).map((audio) => (
@@ -832,6 +885,7 @@ export function StreamPlayer({
                     </div>
                   )}
 
+                  {/* VidLink Player Toggle */}
                   {activeProviderId === "vidlink" && (
                     <button
                       type="button"
@@ -848,6 +902,7 @@ export function StreamPlayer({
                     </button>
                   )}
 
+                  {/* 2Embed Full Series Toggle */}
                   {activeProviderId === "2embed" &&
                     (mediaType === "tv" || mediaType === "anime") && (
                       <button
@@ -864,6 +919,7 @@ export function StreamPlayer({
                       </button>
                     )}
 
+                  {/* Custom Subtitle Injector */}
                   {activeProvider.capabilities.customSubtitles && (
                     <div className="relative">
                       <button
@@ -931,6 +987,7 @@ export function StreamPlayer({
                     </div>
                   )}
 
+                  {/* Auto-Failover Button */}
                   {compatibleProviders.length > 1 && (
                     <button
                       type="button"
@@ -942,6 +999,7 @@ export function StreamPlayer({
                     </button>
                   )}
 
+                  {/* Watch Together Button */}
                   <button
                     type="button"
                     onClick={handleToggleParty}
@@ -962,6 +1020,7 @@ export function StreamPlayer({
                 </div>
               </div>
 
+              {/* 10-Provider Switcher Grid */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                   <span>
@@ -998,20 +1057,28 @@ export function StreamPlayer({
                         : true;
 
                     return (
-                      <button
+                      <motion.button
                         key={provider.id}
                         type="button"
+                        whileTap={{ scale: 0.96 }}
                         onClick={() => handleSelectProvider(provider.id)}
                         className={cn(
-                          "relative flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition",
+                          "relative flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
                           isSelected
-                            ? "border-violet-500/70 bg-violet-600/20 text-white shadow-[0_0_18px_rgba(124,58,237,0.28)]"
+                            ? "border-violet-500/70 text-white shadow-[0_0_18px_rgba(124,58,237,0.28)]"
                             : "border-white/[0.08] bg-black/40 text-slate-300 hover:border-violet-500/40 hover:text-white"
                         )}
                       >
+                        {isSelected && (
+                          <motion.span
+                            layoutId="active-provider-pill"
+                            transition={{ type: "spring", stiffness: 460, damping: 32 }}
+                            className="absolute inset-0 rounded-xl bg-violet-600/25"
+                          />
+                        )}
                         <span
                           className={cn(
-                            "h-2 w-2 rounded-full",
+                            "relative z-10 h-2 w-2 rounded-full",
                             isSelected
                               ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
                               : serverReady
@@ -1019,10 +1086,10 @@ export function StreamPlayer({
                                 : "bg-amber-400"
                           )}
                         />
-                        <span className="text-xs font-semibold">
+                        <span className="relative z-10 text-xs font-semibold">
                           {provider.shortLabel}
                         </span>
-                        <div className="hidden items-center gap-1 sm:flex">
+                        <div className="relative z-10 hidden items-center gap-1 sm:flex">
                           {provider.badges.slice(0, 2).map((badge) => (
                             <span
                               key={badge}
@@ -1032,7 +1099,7 @@ export function StreamPlayer({
                             </span>
                           ))}
                         </div>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -1041,6 +1108,7 @@ export function StreamPlayer({
           )}
         </div>
 
+        {/* Collapsible P2P Watch Together Sidebar */}
         <AnimatePresence>
           {roomCode && partySidebarOpen && !isZen && (
             <WatchPartySidebar

@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   Bookmark,
   Heart,
@@ -174,6 +175,7 @@ export default function LibraryPage() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+      {/* Header & Portability Actions */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-extrabold text-white">
@@ -219,6 +221,7 @@ export default function LibraryPage() {
         </div>
       </div>
 
+      {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
           { id: "watchlist", label: `Watchlist (${watchlist.length})`, icon: Bookmark },
@@ -231,25 +234,34 @@ export default function LibraryPage() {
           },
         ].map((t) => {
           const Icon = t.icon;
+          const active = tab === t.id;
           return (
             <button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id as LibraryTab)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition",
-                tab === t.id
-                  ? "border-violet-500 bg-violet-600/25 text-white"
+                "relative inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors",
+                active
+                  ? "border-transparent text-white"
                   : "border-white/10 bg-[#0C0C12] text-slate-400 hover:text-white"
               )}
             >
-              <Icon className="h-3.5 w-3.5" />
-              {t.label}
+              {active && (
+                <motion.span
+                  layoutId="library-tab-pill"
+                  transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                  className="absolute inset-0 rounded-full border border-violet-500 bg-violet-600/25 will-change-transform"
+                />
+              )}
+              <Icon className="relative z-10 h-3.5 w-3.5" />
+              <span className="relative z-10">{t.label}</span>
             </button>
           );
         })}
       </div>
 
+      {/* Tab Content */}
       {tab === "watchlist" &&
         renderLibraryGrid(watchlist, (item) => toggleWatchlist(item))}
 

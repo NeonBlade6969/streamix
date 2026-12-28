@@ -166,6 +166,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
 
   return (
     <div className="pb-16">
+      {/* Full Backdrop Banner */}
       <section className="relative min-h-[520px] overflow-hidden border-b border-white/[0.07]">
         <div className="violet-bloom pointer-events-none absolute inset-0 z-[1]" />
         <img
@@ -181,6 +182,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/45 to-black/30" />
 
         <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-end lg:px-8 lg:py-16">
+          {/* Poster */}
           <div className="hidden w-52 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#0C0C12] shadow-2xl md:block">
             <img
               src={tmdbImage(detail.poster_path, "w500")}
@@ -189,6 +191,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
             />
           </div>
 
+          {/* Core Info */}
           <div className="max-w-3xl flex-1 space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {isAnime && (
@@ -254,6 +257,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
               {detail.overview}
             </p>
 
+            {/* Studio / Network Badges */}
             {studiosOrNetworks.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {studiosOrNetworks.slice(0, 4).map((entity) => (
@@ -267,6 +271,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
               </div>
             )}
 
+            {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <Link
                 href={watchHref}
@@ -331,6 +336,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
                 <Heart className={cn("h-4 w-4", isFav && "fill-rose-400")} />
               </button>
 
+              {/* Add to Collection Dropdown */}
               <div className="relative">
                 <button
                   type="button"
@@ -436,6 +442,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
       </section>
 
       <div className="mx-auto mt-10 max-w-[1440px] space-y-14 px-4 sm:px-6 lg:px-8">
+        {/* Interactive Season & Episode Selector (TV) */}
         {isTv && playableSeasons.length > 0 && (
           <section className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -448,21 +455,31 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {playableSeasons.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSelectedSeason(s.season_number)}
-                    className={cn(
-                      "relative rounded-xl border px-3.5 py-1.5 text-xs font-medium transition",
-                      selectedSeason === s.season_number
-                        ? "border-violet-500 bg-violet-600/25 text-white"
-                        : "border-white/10 bg-[#0C0C12] text-slate-400 hover:text-white"
-                    )}
-                  >
-                    Season {s.season_number}
-                  </button>
-                ))}
+                {playableSeasons.map((s) => {
+                  const active = selectedSeason === s.season_number;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setSelectedSeason(s.season_number)}
+                      className={cn(
+                        "relative rounded-xl border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                        active
+                          ? "border-transparent text-white"
+                          : "border-white/10 bg-[#0C0C12] text-slate-400 hover:text-white"
+                      )}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="detail-season-pill"
+                          transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                          className="absolute inset-0 rounded-xl border border-violet-500 bg-violet-600/25 will-change-transform"
+                        />
+                      )}
+                      <span className="relative z-10">Season {s.season_number}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -550,6 +567,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
           </section>
         )}
 
+        {/* Franchise Collection (Chronological) */}
         {sortedCollectionParts.length > 0 && franchiseCollection && (
           <MediaRail
             title={franchiseCollection.name}
@@ -559,6 +577,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
           />
         )}
 
+        {/* Cast Carousel */}
         {detail.credits?.cast && detail.credits.cast.length > 0 && (
           <section className="space-y-3.5">
             <div>
@@ -597,6 +616,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
           </section>
         )}
 
+        {/* Recommendations */}
         <MediaRail
           title="More Like This"
           subtitle="Recommended titles based on tone and genre"
@@ -605,6 +625,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
         />
       </div>
 
+      {/* Trailers & Clips Lightbox Modal */}
       <AnimatePresence>
         {trailerOpen && trailers[activeTrailerIdx] && (
           <motion.div
