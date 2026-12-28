@@ -1,0 +1,460 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Search,
+  SlidersHorizontal,
+  BarChart3,
+  Keyboard,
+  ShieldCheck,
+  Sparkles,
+  LayoutGrid,
+  Rows3,
+  Users,
+  X,
+  Menu,
+  Film,
+  Tv,
+  Radio,
+  Compass,
+  Bookmark,
+  Home,
+} from "lucide-react";
+import { useStreamixStore, useUiStore } from "@/store/useStreamixStore";
+import { cn, generateRoomCode } from "@/lib/utils";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/movies", label: "Movies", icon: Film },
+  { href: "/tv", label: "TV Shows", icon: Tv },
+  { href: "/anime", label: "Anime", icon: Sparkles },
+  { href: "/live", label: "Live & Sports", icon: Radio },
+  { href: "/discover", label: "Discover", icon: Compass },
+  { href: "/library", label: "Library", icon: Bookmark },
+];
+
+export function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { setSearchOpen, setShortcutsOpen, setInsightsOpen, pushToast } = useUiStore();
+  const { preferences, updatePreferences } = useStreamixStore();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [joinCode, setJoinCode] = useState("");
+  const [partyModalOpen, setPartyModalOpen] = useState(false);
+
+  const isZenMode = preferences.viewingMode === "zen" && pathname.startsWith("/watch");
+  if (isZenMode) return null;
+
+  const isTheaterMode =
+    preferences.viewingMode === "theater" && pathname.startsWith("/watch");
+
+  const handleJoinParty = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = joinCode.trim().toUpperCase();
+    if (!cleaned) return;
+    setPartyModalOpen(false);
+    setJoinCode("");
+    pushToast({
+      title: "Joining Watch Together Room",
+      description: `Connecting to room ${cleaned} via WebRTC.`,
+      variant: "info",
+    });
+    router.push(`/watch/movie/550?room=${encodeURIComponent(cleaned)}`);
+  };
+
+  const handleCreateQuickRoom = () => {
+    const code = generateRoomCode();
+    setPartyModalOpen(false);
+    pushToast({
+      title: "Watch Together Room Ready",
+      description: `Created room ${code}. Pick any title or start immediately.`,
+      variant: "success",
+    });
+    router.push(`/watch/movie/550?room=${encodeURIComponent(code)}`);
+  };
+
+  return (
+    <>
+      <header
+        className={cn(
+          "sticky top-0 z-40 w-full transition-opacity duration-300",
+          isTheaterMode ? "opacity-15 hover:opacity-100" : "opacity-100"
+        )}
+      >
+        <div className="glass-panel border-x-0 border-t-0">
+          <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-6">
+              <Link href="/" className="group flex items-center gap-2.5 shrink-0">
+                <img
+                  src="/brand/streamix-logo.png"
+                  alt="Streamix"
+                  className="hidden h-7 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03] sm:block"
+                />
+                <img
+                  src="/brand/streamix-icon.png"
+                  alt="Streamix"
+                  className="h-8 w-8 object-contain sm:hidden"
+                />
+              </Link>
+
+              <nav className="hidden lg:flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.02] p-1">
+                {NAV_ITEMS.map((item) => {
+                  const isActive =
+                    item.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(item.href);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={cn(
+                        "relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                        isActive ? "text-white" : "text-slate-400 hover:text-slate-200"
+                      )}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-active-pill"
+                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-full bg-violet-600/25 border border-violet-500/40 shadow-[0_0_20px_rgba(124,58,237,0.35)]"
+                        />
+                      )}
+                      <Icon className="relative z-10 h-3.5 w-3.5" />
+                      <span className="relative z-10 whitespace-nowrap">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs text-slate-300 transition hover:border-violet-500/50 hover:bg-white/[0.06] hover:text-white"
+              >
+                <Search className="h-3.5 w-3.5 text-violet-400" />
+                <span className="hidden sm:inline">Search</span>
+                <kbd className="hidden md:inline-flex items-center rounded border border-white/10 bg-black/40 px-1.5 py-0.5 font-mono-tech text-[10px] text-slate-400">
+                  Ctrl K
+                </kbd>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPartyModalOpen(true)}
+                className="hidden sm:flex items-center gap-1.5 rounded-full border border-violet-500/35 bg-violet-600/15 px-3 py-1.5 text-xs font-medium text-violet-200 transition hover:bg-violet-600/30 hover:text-white"
+              >
+                <Users className="h-3.5 w-3.5 text-violet-300" />
+                <span>Party</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setInsightsOpen(true)}
+                aria-label="Watch Insights"
+                title="Watch Insights & Backup"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-slate-300 transition hover:border-violet-500/50 hover:text-white"
+              >
+                <BarChart3 className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShortcutsOpen(true)}
+                aria-label="Keyboard Shortcuts"
+                title="Keyboard Shortcuts (?)"
+                className="hidden sm:flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-slate-300 transition hover:border-violet-500/50 hover:text-white"
+              >
+                <Keyboard className="h-4 w-4" />
+              </button>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen((prev) => !prev)}
+                  aria-label="Interface Modes"
+                  title="Interface & Display Modes"
+                  className={cn(
+                    "flex h-8 w-8 items-center justify-center rounded-full border transition",
+                    settingsOpen
+                      ? "border-violet-500 bg-violet-600/25 text-white"
+                      : "border-white/[0.08] bg-white/[0.03] text-slate-300 hover:border-violet-500/50 hover:text-white"
+                  )}
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                </button>
+
+                <AnimatePresence>
+                  {settingsOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                      transition={{ duration: 0.16 }}
+                      className="glass-panel absolute right-0 mt-2 w-72 rounded-2xl p-4 shadow-2xl shadow-black/80"
+                    >
+                      <div className="mb-3 flex items-center justify-between">
+                        <span className="font-display text-sm font-semibold text-white">
+                          Interface Modes
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSettingsOpen(false)}
+                          className="text-slate-400 hover:text-white"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-3.5 text-xs">
+                        <div>
+                          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                            Canvas Theme
+                          </p>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => updatePreferences({ themeMode: "oled" })}
+                              className={cn(
+                                "rounded-lg border px-2.5 py-2 text-left transition",
+                                preferences.themeMode === "oled"
+                                  ? "border-violet-500 bg-violet-600/20 text-white"
+                                  : "border-white/10 bg-black/40 text-slate-400 hover:text-white"
+                              )}
+                            >
+                              OLED Black
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => updatePreferences({ themeMode: "midnight" })}
+                              className={cn(
+                                "rounded-lg border px-2.5 py-2 text-left transition",
+                                preferences.themeMode === "midnight"
+                                  ? "border-violet-500 bg-violet-600/20 text-white"
+                                  : "border-white/10 bg-black/40 text-slate-400 hover:text-white"
+                              )}
+                            >
+                              Midnight Violet
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                            Grid Density
+                          </p>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => updatePreferences({ gridDensity: "comfortable" })}
+                              className={cn(
+                                "flex items-center gap-1.5 rounded-lg border px-2.5 py-2 transition",
+                                preferences.gridDensity === "comfortable"
+                                  ? "border-violet-500 bg-violet-600/20 text-white"
+                                  : "border-white/10 bg-black/40 text-slate-400 hover:text-white"
+                              )}
+                            >
+                              <LayoutGrid className="h-3.5 w-3.5" />
+                              Comfortable
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => updatePreferences({ gridDensity: "compact" })}
+                              className={cn(
+                                "flex items-center gap-1.5 rounded-lg border px-2.5 py-2 transition",
+                                preferences.gridDensity === "compact"
+                                  ? "border-violet-500 bg-violet-600/20 text-white"
+                                  : "border-white/10 bg-black/40 text-slate-400 hover:text-white"
+                              )}
+                            >
+                              <Rows3 className="h-3.5 w-3.5" />
+                              Compact
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/30 px-3 py-2.5">
+                          <div className="flex items-center gap-2">
+                            <ShieldCheck className="h-4 w-4 text-violet-400" />
+                            <div>
+                              <p className="font-medium text-white">Safe / Kids Filter</p>
+                              <p className="text-[10px] text-slate-400">
+                                Hide adult TMDB results
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={preferences.safeMode}
+                            onClick={() =>
+                              updatePreferences({ safeMode: !preferences.safeMode })
+                            }
+                            className={cn(
+                              "relative h-5 w-9 rounded-full transition-colors",
+                              preferences.safeMode ? "bg-violet-600" : "bg-white/15"
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "block h-4 w-4 translate-y-0.5 rounded-full bg-white transition-transform",
+                                preferences.safeMode ? "translate-x-4" : "translate-x-0.5"
+                              )}
+                            />
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label="Toggle Menu"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-slate-300 lg:hidden"
+              >
+                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden border-t border-white/[0.07] lg:hidden"
+              >
+                <div className="grid grid-cols-2 gap-2 p-4">
+                  {NAV_ITEMS.map((item) => {
+                    const isActive =
+                      item.href === "/"
+                        ? pathname === "/"
+                        : pathname.startsWith(item.href);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium",
+                          isActive
+                            ? "border-violet-500/50 bg-violet-600/20 text-white"
+                            : "border-white/[0.07] bg-white/[0.02] text-slate-300"
+                        )}
+                      >
+                        <Icon className="h-4 w-4 text-violet-400" />
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setPartyModalOpen(true);
+                    }}
+                    className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-violet-500/40 bg-violet-600/20 px-3 py-2.5 text-xs font-semibold text-violet-100"
+                  >
+                    <Users className="h-4 w-4" />
+                    Watch Together Party
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {partyModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+            onClick={() => setPartyModalOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-panel w-full max-w-md rounded-2xl p-6 shadow-2xl"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600/20 border border-violet-500/40 text-violet-300">
+                    <Users className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-base font-bold text-white">
+                      Watch Together P2P
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Serverless WebRTC DataChannel sync
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPartyModalOpen(false)}
+                  className="rounded-lg p-1 text-slate-400 hover:bg-white/5 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleJoinParty} className="space-y-3">
+                <label className="block text-xs font-medium text-slate-300">
+                  Join Existing Room Code
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                    placeholder="SMX-49K2"
+                    className="font-mono-tech flex-1 rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm uppercase tracking-wider text-white placeholder:text-slate-600 focus:border-violet-500 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-violet-500"
+                  >
+                    Join
+                  </button>
+                </div>
+              </form>
+
+              <div className="my-4 flex items-center gap-3">
+                <div className="h-px flex-1 bg-white/10" />
+                <span className="text-[11px] uppercase tracking-wider text-slate-500">
+                  Or start new
+                </span>
+                <div className="h-px flex-1 bg-white/10" />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCreateQuickRoom}
+                className="w-full rounded-xl border border-violet-500/40 bg-violet-600/15 py-2.5 text-xs font-semibold text-violet-100 transition hover:bg-violet-600/30"
+              >
+                Host New Party Room
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
