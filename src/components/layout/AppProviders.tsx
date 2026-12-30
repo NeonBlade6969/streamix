@@ -79,10 +79,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           <main className="flex-1">
             <motion.div
               key={pathname}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="will-change-[transform,opacity]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
             >
               {children}
             </motion.div>

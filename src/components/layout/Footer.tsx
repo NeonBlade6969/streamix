@@ -16,7 +16,7 @@ export function Footer() {
 
   return (
     <footer className="mt-20 border-t border-white/[0.07] bg-[#07070b]/90">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:px-8">
         <div className="space-y-3">
           <Link href="/streamix" className="inline-flex items-center gap-2.5">
             <StreamixLogoMark className="h-6 w-auto" />
@@ -27,7 +27,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-8 text-xs sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-8 text-xs sm:grid-cols-4">
           <div className="space-y-2">
             <p className="font-display font-semibold text-white">Explore</p>
             <ul className="space-y-1.5 text-slate-400">
@@ -75,6 +75,37 @@ export function Footer() {
               <li>
                 <Link href="/streamix/library" className="hover:text-violet-300">
                   Library
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-2">
+            <p className="font-display font-semibold text-white">Legal &amp; Rules</p>
+            <ul className="space-y-1.5 text-slate-400">
+              <li>
+                <Link href="/tos" className="hover:text-violet-300">
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="hover:text-violet-300">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/security" className="hover:text-violet-300">
+                  Security Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/rules" className="hover:text-violet-300">
+                  Community Rules
+                </Link>
+              </li>
+              <li>
+                <Link href="/dmca" className="hover:text-violet-300">
+                  DMCA
                 </Link>
               </li>
             </ul>

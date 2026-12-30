@@ -118,13 +118,14 @@ body {
 
 .skeleton-shimmer {
   background: linear-gradient(
-    90deg,
-    rgba(18, 18, 27, 0.9) 25%,
-    rgba(124, 58, 237, 0.14) 50%,
-    rgba(18, 18, 27, 0.9) 75%
+    110deg,
+    rgba(14, 14, 22, 0.92) 20%,
+    rgba(124, 58, 237, 0.2) 45%,
+    rgba(244, 63, 94, 0.12) 55%,
+    rgba(14, 14, 22, 0.92) 80%
   );
-  background-size: 200% 100%;
-  animation: streamixShimmer 1.6s infinite linear;
+  background-size: 220% 100%;
+  animation: streamixShimmer 1.4s infinite ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
