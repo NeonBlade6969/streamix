@@ -128,8 +128,8 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
   };
 
   const watchHref = isTv
-    ? `/watch/tv/${detail.id}?s=${selectedSeason}&e=1${isAnime ? "&anime=1" : ""}`
-    : `/watch/movie/${detail.id}${isAnime ? "?anime=1" : ""}`;
+    ? `/streamix/watch/tv/${detail.id}?s=${selectedSeason}&e=1${isAnime ? "&anime=1" : ""}`
+    : `/streamix/watch/movie/${detail.id}${isAnime ? "?anime=1" : ""}`;
 
   const handleWatchTogether = () => {
     const code = generateRoomCode();
@@ -140,8 +140,8 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
     });
     router.push(
       isTv
-        ? `/watch/tv/${detail.id}?s=${selectedSeason}&e=1&room=${code}${isAnime ? "&anime=1" : ""}`
-        : `/watch/movie/${detail.id}?room=${code}${isAnime ? "&anime=1" : ""}`
+        ? `/streamix/watch/tv/${detail.id}?s=${selectedSeason}&e=1&room=${code}${isAnime ? "&anime=1" : ""}`
+        : `/streamix/watch/movie/${detail.id}?room=${code}${isAnime ? "&anime=1" : ""}`
     );
   };
 
@@ -160,13 +160,17 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
     [detail.recommendations, detail.similar]
   );
 
-  const studiosOrNetworks = isTv
-    ? tvDetail?.networks || []
-    : movieDetail?.production_companies || [];
+  const studiosOrNetworks = (
+    isTv ? tvDetail?.networks || [] : movieDetail?.production_companies || []
+  ).filter(
+    (e) =>
+      e.name &&
+      e.name.trim().length > 0 &&
+      e.name.toLowerCase() !== "about:blank"
+  );
 
   return (
     <div className="pb-16">
-      {/* Full Backdrop Banner */}
       <section className="relative min-h-[520px] overflow-hidden border-b border-white/[0.07]">
         <div className="violet-bloom pointer-events-none absolute inset-0 z-[1]" />
         <img
@@ -182,45 +186,63 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/45 to-black/30" />
 
         <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-end lg:px-8 lg:py-16">
-          {/* Poster */}
-          <div className="hidden w-52 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#0C0C12] shadow-2xl md:block">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="hidden w-52 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#0C0C12] shadow-2xl md:block"
+          >
             <img
               src={tmdbImage(detail.poster_path, "w500")}
               alt={title}
               className="aspect-[2/3] w-full object-cover"
             />
-          </div>
+          </motion.div>
 
-          {/* Core Info */}
-          <div className="max-w-3xl flex-1 space-y-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-3xl flex-1 space-y-4"
+          >
+            <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-300">
               {isAnime && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/45 bg-violet-600/20 px-3 py-1 font-mono-tech text-[11px] font-semibold text-violet-200">
+                <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/45 bg-violet-600/20 px-2.5 py-0.5 font-mono-tech text-[11px] font-semibold text-violet-200">
                   <Sparkles className="h-3 w-3" />
                   ANIME
                 </span>
               )}
               {detail.vote_average > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono-tech text-white">
+                <span className="inline-flex items-center gap-1 font-mono-tech font-semibold text-white">
                   <Star className="h-3.5 w-3.5 fill-violet-400 text-violet-400" />
                   {detail.vote_average.toFixed(1)}
                 </span>
               )}
               {releaseDate && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/50 px-3 py-1 font-mono-tech text-slate-300">
-                  <Calendar className="h-3.5 w-3.5 text-violet-400" />
+                <span className="inline-flex items-center gap-1 font-mono-tech text-slate-300">
+                  <span className="text-slate-600">·</span>
                   {releaseDate.slice(0, 4)}
                 </span>
               )}
               {runtimeMinutes && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/50 px-3 py-1 font-mono-tech text-slate-300">
-                  <Clock className="h-3.5 w-3.5 text-violet-400" />
+                <span className="inline-flex items-center gap-1 font-mono-tech text-slate-300">
+                  <span className="text-slate-600">·</span>
                   {formatRuntimeMinutes(runtimeMinutes)}
                 </span>
               )}
               {isTv && tvDetail && (
-                <span className="rounded-full border border-white/10 bg-black/50 px-3 py-1 font-mono-tech text-slate-300">
-                  {tvDetail.number_of_seasons} Seasons / {tvDetail.number_of_episodes} Eps
+                <span className="inline-flex items-center gap-1 font-mono-tech text-slate-300">
+                  <span className="text-slate-600">·</span>
+                  {tvDetail.number_of_seasons}S · {tvDetail.number_of_episodes} Ep
+                </span>
+              )}
+              {studiosOrNetworks.length > 0 && (
+                <span className="hidden sm:inline-flex items-center gap-1 text-slate-400">
+                  <span className="text-slate-600">·</span>
+                  {studiosOrNetworks
+                    .slice(0, 2)
+                    .map((s) => s.name)
+                    .join(", ")}
                 </span>
               )}
             </div>
@@ -242,10 +264,10 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
             )}
 
             <div className="flex flex-wrap gap-1.5">
-              {detail.genres.map((g) => (
+              {detail.genres.slice(0, 4).map((g) => (
                 <Link
                   key={g.id}
-                  href={`/discover?genre=${g.id}&type=${mediaType}`}
+                  href={`/streamix/discover?genre=${g.id}&type=${mediaType}`}
                   className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-300 transition hover:border-violet-500/50 hover:text-white"
                 >
                   {g.name}
@@ -253,25 +275,10 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
               ))}
             </div>
 
-            <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p className="line-clamp-3 text-sm leading-relaxed text-slate-300 sm:text-base">
               {detail.overview}
             </p>
 
-            {/* Studio / Network Badges */}
-            {studiosOrNetworks.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                {studiosOrNetworks.slice(0, 4).map((entity) => (
-                  <span
-                    key={entity.id}
-                    className="rounded-lg border border-white/[0.08] bg-black/50 px-2.5 py-1 text-[11px] text-slate-300"
-                  >
-                    {entity.name}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <Link
                 href={watchHref}
@@ -336,7 +343,6 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
                 <Heart className={cn("h-4 w-4", isFav && "fill-rose-400")} />
               </button>
 
-              {/* Add to Collection Dropdown */}
               <div className="relative">
                 <button
                   type="button"
@@ -433,22 +439,21 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
                   className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-4 py-3 text-sm font-medium text-slate-200 transition hover:border-violet-400 hover:text-white"
                 >
                   <Film className="h-4 w-4 text-violet-400" />
-                  Trailers & Clips
+                  Trailers &amp; Clips
                 </button>
               )}
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       <div className="mx-auto mt-10 max-w-[1440px] space-y-14 px-4 sm:px-6 lg:px-8">
-        {/* Interactive Season & Episode Selector (TV) */}
         {isTv && playableSeasons.length > 0 && (
           <section className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-xl font-bold text-white">
-                  Seasons & Episodes
+                  Seasons &amp; Episodes
                 </h2>
                 <p className="text-xs text-slate-400">
                   Click any episode to launch playback immediately
@@ -498,7 +503,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
                       key={ep.id}
                       onClick={() =>
                         router.push(
-                          `/watch/tv/${detail.id}?s=${ep.season_number}&e=${ep.episode_number}${
+                          `/streamix/watch/tv/${detail.id}?s=${ep.season_number}&e=${ep.episode_number}${
                             isAnime ? "&anime=1" : ""
                           }`
                         )
@@ -567,7 +572,6 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
           </section>
         )}
 
-        {/* Franchise Collection (Chronological) */}
         {sortedCollectionParts.length > 0 && franchiseCollection && (
           <MediaRail
             title={franchiseCollection.name}
@@ -577,7 +581,6 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
           />
         )}
 
-        {/* Cast Carousel */}
         {detail.credits?.cast && detail.credits.cast.length > 0 && (
           <section className="space-y-3.5">
             <div>
@@ -592,7 +595,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
               {detail.credits.cast.slice(0, 18).map((person) => (
                 <Link
                   key={`${person.id}-${person.character}`}
-                  href={`/person/${person.id}`}
+                  href={`/streamix/person/${person.id}`}
                   className="group w-32 shrink-0 space-y-2 sm:w-36"
                 >
                   <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0C0C12] transition group-hover:border-violet-500/60">
@@ -616,7 +619,6 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
           </section>
         )}
 
-        {/* Recommendations */}
         <MediaRail
           title="More Like This"
           subtitle="Recommended titles based on tone and genre"
@@ -625,7 +627,6 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
         />
       </div>
 
-      {/* Trailers & Clips Lightbox Modal */}
       <AnimatePresence>
         {trailerOpen && trailers[activeTrailerIdx] && (
           <motion.div

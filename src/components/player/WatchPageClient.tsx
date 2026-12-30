@@ -146,7 +146,7 @@ export function WatchPageClient({ routeType, idOrSlug }: WatchPageClientProps) {
     params.set("s", String(newSeason));
     params.set("e", String(newEpisode));
     params.delete("t");
-    router.replace(`/watch/tv/${idOrSlug}?${params.toString()}`, {
+    router.replace(`/streamix/watch/tv/${idOrSlug}?${params.toString()}`, {
       scroll: false,
     });
   };
@@ -166,7 +166,7 @@ export function WatchPageClient({ routeType, idOrSlug }: WatchPageClientProps) {
       params.set("e", String(payload.episode || 1));
     }
     if (payload.mediaType === "anime") params.set("anime", "1");
-    router.push(`/watch/${targetRoute}/${payload.tmdbId}?${params.toString()}`);
+    router.push(`/streamix/watch/${targetRoute}/${payload.tmdbId}?${params.toString()}`);
   };
 
   const handleRoomChange = (newRoom: string | null) => {
@@ -176,7 +176,7 @@ export function WatchPageClient({ routeType, idOrSlug }: WatchPageClientProps) {
     } else {
       params.delete("room");
     }
-    router.replace(`/watch/${routeType}/${idOrSlug}?${params.toString()}`, {
+    router.replace(`/streamix/watch/${routeType}/${idOrSlug}?${params.toString()}`, {
       scroll: false,
     });
   };
@@ -204,7 +204,7 @@ export function WatchPageClient({ routeType, idOrSlug }: WatchPageClientProps) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
-              href={routeType === "live" ? "/live" : `/${routeType}/${idOrSlug}`}
+              href={routeType === "live" ? "/streamix/live" : `/streamix/${routeType}/${idOrSlug}`}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0C0C12] text-slate-300 transition hover:border-violet-500/50 hover:text-white"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -247,7 +247,7 @@ export function WatchPageClient({ routeType, idOrSlug }: WatchPageClientProps) {
                 </span>
               )}
               <Link
-                href={`/${routeType}/${idOrSlug}`}
+                href={`/streamix/${routeType}/${idOrSlug}`}
                 className="rounded-full border border-white/10 bg-[#0C0C12] px-3.5 py-1.5 text-slate-200 transition hover:border-violet-500/50 hover:text-white"
               >
                 Full Details

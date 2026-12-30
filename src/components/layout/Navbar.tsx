@@ -33,15 +33,19 @@ import { cn, generateRoomCode } from "@/lib/utils";
 import { StreamixIconMark, StreamixLogoMark } from "@/components/ui/BrandIcons";
 import { ProfileAvatarBadge } from "./ProfileModal";
 
+const PRIMARY_NAV_ITEMS = [
+  { href: "/streamix", label: "Home", icon: Home },
+  { href: "/streamix/movies", label: "Movies", icon: Film },
+  { href: "/streamix/tv", label: "TV", icon: Tv },
+  { href: "/streamix/anime", label: "Anime", icon: Sparkles },
+  { href: "/streamix/discover", label: "Discover", icon: Compass },
+  { href: "/streamix/library", label: "Library", icon: Bookmark },
+];
+
 const NAV_ITEMS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/movies", label: "Movies", icon: Film },
-  { href: "/tv", label: "TV Shows", icon: Tv },
-  { href: "/anime", label: "Anime", icon: Sparkles },
-  { href: "/networks", label: "Networks", icon: Layers },
-  { href: "/live", label: "Live & Sports", icon: Radio },
-  { href: "/discover", label: "Discover", icon: Compass },
-  { href: "/library", label: "Library", icon: Bookmark },
+  ...PRIMARY_NAV_ITEMS,
+  { href: "/streamix/networks", label: "Networks", icon: Layers },
+  { href: "/streamix/live", label: "Live & Sports", icon: Radio },
 ];
 
 export function Navbar() {
@@ -59,11 +63,11 @@ export function Navbar() {
   const [joinCode, setJoinCode] = useState("");
   const [partyModalOpen, setPartyModalOpen] = useState(false);
 
-  const isZenMode = preferences.viewingMode === "zen" && pathname.startsWith("/watch");
+  const isZenMode = preferences.viewingMode === "zen" && pathname.startsWith("/streamix/watch");
   if (isZenMode) return null;
 
   const isTheaterMode =
-    preferences.viewingMode === "theater" && pathname.startsWith("/watch");
+    preferences.viewingMode === "theater" && pathname.startsWith("/streamix/watch");
 
   const handleJoinParty = (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +80,7 @@ export function Navbar() {
       description: `Connecting to room ${cleaned} via WebRTC.`,
       variant: "info",
     });
-    router.push(`/watch/movie/550?room=${encodeURIComponent(cleaned)}`);
+    router.push(`/streamix/watch/movie/550?room=${encodeURIComponent(cleaned)}`);
   };
 
   const handleCreateQuickRoom = () => {
@@ -87,7 +91,7 @@ export function Navbar() {
       description: `Created room ${code}. Pick any title or start immediately.`,
       variant: "success",
     });
-    router.push(`/watch/movie/550?room=${encodeURIComponent(code)}`);
+    router.push(`/streamix/watch/movie/550?room=${encodeURIComponent(code)}`);
   };
 
   return (
@@ -100,9 +104,16 @@ export function Navbar() {
       >
         <div className="glass-panel border-x-0 border-t-0">
           <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            {/* Brand Mark */}
-            <div className="flex items-center gap-6">
-              <Link href="/" className="group flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-4">
+              <Link
+                href="/"
+                title="Back to Stackify Hub"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-violet-500/40 hover:text-white"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+                Stackify
+              </Link>
+              <Link href="/streamix" className="group flex items-center gap-2.5 shrink-0">
                 <span className="hidden transition-transform duration-200 group-hover:scale-[1.03] sm:block">
                   <StreamixLogoMark className="h-7 w-auto" />
                 </span>
@@ -111,12 +122,11 @@ export function Navbar() {
                 </span>
               </Link>
 
-              {/* Desktop Mode Switcher */}
               <nav className="hidden lg:flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.02] p-1">
-                {NAV_ITEMS.map((item) => {
+                {PRIMARY_NAV_ITEMS.map((item) => {
                   const isActive =
-                    item.href === "/"
-                      ? pathname === "/"
+                    item.href === "/streamix"
+                      ? pathname === "/streamix"
                       : pathname.startsWith(item.href);
                   const Icon = item.icon;
                   return (
@@ -140,10 +150,21 @@ export function Navbar() {
                     </Link>
                   );
                 })}
+                <Link
+                  href="/streamix/networks"
+                  className={cn(
+                    "relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                    pathname.startsWith("/streamix/networks") || pathname.startsWith("/streamix/live")
+                      ? "text-white bg-white/[0.08]"
+                      : "text-slate-400 hover:text-slate-200"
+                  )}
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  <span>Networks &amp; Live</span>
+                </Link>
               </nav>
             </div>
 
-            {/* Right Controls */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -186,7 +207,6 @@ export function Navbar() {
                 <Keyboard className="h-4 w-4" />
               </button>
 
-              {/* Interface Mode Popover */}
               <div className="relative">
                 <button
                   type="button"
@@ -328,7 +348,6 @@ export function Navbar() {
                 </AnimatePresence>
               </div>
 
-              {/* Active Profile Switcher */}
               {activeProfile && (
                 <div className="relative">
                   <button
@@ -436,7 +455,7 @@ export function Navbar() {
                             className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-violet-500/50 hover:bg-violet-600/20 hover:text-white"
                           >
                             <UserPlus className="h-3.5 w-3.5 text-violet-300" />
-                            Manage & Add Profiles
+                            Manage &amp; Add Profiles
                           </button>
                         </div>
                       </motion.div>
@@ -445,7 +464,6 @@ export function Navbar() {
                 </div>
               )}
 
-              {/* Mobile Menu Toggle */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -457,7 +475,6 @@ export function Navbar() {
             </div>
           </div>
 
-          {/* Mobile Drawer */}
           <AnimatePresence>
             {mobileMenuOpen && (
               <motion.div
@@ -469,8 +486,8 @@ export function Navbar() {
                 <div className="grid grid-cols-2 gap-2 p-4">
                   {NAV_ITEMS.map((item) => {
                     const isActive =
-                      item.href === "/"
-                        ? pathname === "/"
+                      item.href === "/streamix"
+                        ? pathname === "/streamix"
                         : pathname.startsWith(item.href);
                     const Icon = item.icon;
                     return (
@@ -519,7 +536,6 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Watch Together Quick Modal */}
       <AnimatePresence>
         {partyModalOpen && (
           <motion.div
