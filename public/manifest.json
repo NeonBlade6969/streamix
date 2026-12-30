@@ -1,7 +1,7 @@
 {
-  "name": "Streamix",
-  "short_name": "Streamix",
-  "description": "Flagship streaming platform for Movies, TV Shows, Anime, and Live TV/Sports with P2P Watch Together.",
+  "name": "Stackify",
+  "short_name": "Stackify",
+  "description": "Unified entertainment hub featuring Streamix and Koma.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050507",

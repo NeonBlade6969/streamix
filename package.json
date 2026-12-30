@@ -1,5 +1,5 @@
 {
-  "name": "streamix",
+  "name": "stackify",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.109.0",
+    "cheerio": "^1.2.0",
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.96.0",
