@@ -114,74 +114,89 @@ export function HomeDashboard({
     <div className="pb-12">
       {loadingHero && heroItems.length === 0 ? (
         <HeroSkeleton />
-      ) : (
+      ) : heroItems.length > 0 ? (
         <HeroCarousel items={heroItems} />
+      ) : (
+        <section className="relative overflow-hidden border-b border-white/[0.07] bg-gradient-to-br from-[#0e0a1a] via-[#050507] to-[#080810] py-16">
+          <div className="violet-bloom pointer-events-none absolute inset-0" />
+          <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+            <p className="font-mono-tech text-xs font-semibold uppercase tracking-wider text-violet-300">
+              Streamix Spotlight
+            </p>
+            <h1 className="font-display mt-2 text-3xl font-extrabold text-white sm:text-5xl">
+              Movies, Series, Anime &amp; Live Sports
+            </h1>
+            <p className="mt-3 max-w-xl text-sm text-slate-400">
+              Browse 10 adaptive streaming providers, MAL-mapped anime, and serverless WebRTC Watch Together rooms.
+            </p>
+          </div>
+        </section>
       )}
 
       <div className="mx-auto mt-8 max-w-[1440px] space-y-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             href="/streamix/networks"
-            className="surface-card group flex items-center justify-between rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
+            className="surface-card group flex items-center justify-between gap-3 rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600/20 text-violet-300 border border-violet-500/30">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600/20 text-violet-300 border border-violet-500/30">
                 <Layers className="h-5 w-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-display text-sm font-bold text-white">Networks</p>
-                <p className="text-xs text-slate-400">Netflix, Hulu, Apple TV+, Prime</p>
+                <p className="truncate text-xs text-slate-400">Netflix, Hulu, Apple TV+, Prime</p>
               </div>
             </div>
-            <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:text-violet-300" />
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:text-violet-300" />
           </Link>
 
           <Link
             href="/streamix/anime"
-            className="surface-card group flex items-center justify-between rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
+            className="surface-card group flex items-center justify-between gap-3 rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600/20 text-violet-300 border border-violet-500/30">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600/20 text-violet-300 border border-violet-500/30">
                 <Sparkles className="h-5 w-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-display text-sm font-bold text-white">Anime Hub</p>
-                <p className="text-xs text-slate-400">MAL ID mapping, Sub &amp; Dub</p>
+                <p className="truncate text-xs text-slate-400">MAL ID mapping, Sub &amp; Dub</p>
               </div>
             </div>
-            <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:text-violet-300" />
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:text-violet-300" />
           </Link>
 
           <Link
             href="/streamix/live"
-            className="surface-card group flex items-center justify-between rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
+            className="surface-card group flex items-center justify-between gap-3 rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600/20 text-violet-300 border border-violet-500/30">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600/20 text-violet-300 border border-violet-500/30">
                 <Radio className="h-5 w-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-display text-sm font-bold text-white">Live &amp; Sports</p>
-                <p className="text-xs text-slate-400">StreamBetter channels &amp; events</p>
+                <p className="truncate text-xs text-slate-400">StreamBetter channels &amp; events</p>
               </div>
             </div>
-            <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:text-violet-300" />
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:text-violet-300" />
           </Link>
 
           <Link
             href="/streamix/discover"
-            className="surface-card group flex items-center justify-between rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
+            className="surface-card group flex items-center justify-between gap-3 rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600/20 text-violet-300 border border-violet-500/30">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600/20 text-violet-300 border border-violet-500/30">
                 <Compass className="h-5 w-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-display text-sm font-bold text-white">Advanced Discover</p>
-                <p className="text-xs text-slate-400">Filter by genre, year, rating</p>
+                <p className="truncate text-xs text-slate-400">Filter by genre, year, rating</p>
               </div>
             </div>
-            <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:text-violet-300" />
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:text-violet-300" />
           </Link>
         </div>
 

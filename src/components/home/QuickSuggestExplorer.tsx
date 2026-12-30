@@ -276,37 +276,40 @@ export function QuickSuggestExplorer() {
           </div>
         </div>
 
-        <div className="relative z-10 mt-4 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-          {MOOD_GENRES.map((genre) => {
-            const Icon = genre.icon;
-            const active = moodId === genre.id;
-            return (
-              <button
-                key={genre.id}
-                type="button"
-                onClick={() => {
-                  setMoodId(genre.id);
-                  setShuffleSeed(1);
-                }}
-                className={cn(
-                  "relative flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
-                  active
-                    ? "border-transparent text-white"
-                    : "border-white/[0.07] bg-black/40 text-slate-400 hover:border-white/20 hover:text-white"
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="suggest-genre-pill"
-                    transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
-                    className="absolute inset-0 rounded-full bg-violet-600/25 border border-violet-500/50 shadow-[0_0_16px_rgba(124,58,237,0.3)] will-change-transform"
-                  />
-                )}
-                <Icon className="relative z-10 h-3.5 w-3.5 text-violet-300" />
-                <span className="relative z-10 whitespace-nowrap">{genre.label}</span>
-              </button>
-            );
-          })}
+        <div className="relative z-10 mt-4">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pr-10 no-scrollbar">
+            {MOOD_GENRES.map((genre) => {
+              const Icon = genre.icon;
+              const active = moodId === genre.id;
+              return (
+                <button
+                  key={genre.id}
+                  type="button"
+                  onClick={() => {
+                    setMoodId(genre.id);
+                    setShuffleSeed(1);
+                  }}
+                  className={cn(
+                    "relative flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                    active
+                      ? "border-transparent text-white"
+                      : "border-white/[0.07] bg-black/40 text-slate-400 hover:border-white/20 hover:text-white"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="suggest-genre-pill"
+                      transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                      className="absolute inset-0 rounded-full bg-violet-600/25 border border-violet-500/50 shadow-[0_0_16px_rgba(124,58,237,0.3)] will-change-transform"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-3.5 w-3.5 text-violet-300" />
+                  <span className="relative z-10 whitespace-nowrap">{genre.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#0C0C12] to-transparent" />
         </div>
 
         <motion.div

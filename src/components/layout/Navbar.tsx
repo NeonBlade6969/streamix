@@ -102,13 +102,13 @@ export function Navbar() {
           isTheaterMode ? "opacity-15 hover:opacity-100" : "opacity-100"
         )}
       >
-        <div className="glass-panel border-x-0 border-t-0">
-          <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-4">
+        <div className="border-b border-white/[0.08] bg-[#050507]/95 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
               <Link
                 href="/"
                 title="Back to Stackify Hub"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-violet-500/40 hover:text-white"
+                className="hidden xl:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-violet-500/40 hover:text-white whitespace-nowrap"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
                 Stackify
@@ -122,7 +122,7 @@ export function Navbar() {
                 </span>
               </Link>
 
-              <nav className="hidden lg:flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.02] p-1">
+              <nav className="hidden lg:flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
                 {PRIMARY_NAV_ITEMS.map((item) => {
                   const isActive =
                     item.href === "/streamix"
@@ -134,7 +134,7 @@ export function Navbar() {
                       key={item.href}
                       href={item.href}
                       className={cn(
-                        "relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                        "relative flex shrink-0 items-center gap-1.5 rounded-full px-2.5 xl:px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap",
                         isActive ? "text-white" : "text-slate-400 hover:text-slate-200"
                       )}
                     >
@@ -145,35 +145,36 @@ export function Navbar() {
                           className="absolute inset-0 rounded-full bg-violet-600/25 border border-violet-500/40 shadow-[0_0_20px_rgba(124,58,237,0.35)] will-change-transform"
                         />
                       )}
-                      <Icon className="relative z-10 h-3.5 w-3.5" />
-                      <span className="relative z-10 whitespace-nowrap">{item.label}</span>
+                      <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" />
+                      <span className="relative z-10">{item.label}</span>
                     </Link>
                   );
                 })}
                 <Link
                   href="/streamix/networks"
                   className={cn(
-                    "relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                    "relative flex shrink-0 items-center gap-1.5 rounded-full px-2.5 xl:px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap",
                     pathname.startsWith("/streamix/networks") || pathname.startsWith("/streamix/live")
                       ? "text-white bg-white/[0.08]"
                       : "text-slate-400 hover:text-slate-200"
                   )}
                 >
-                  <Layers className="h-3.5 w-3.5" />
-                  <span>Networks &amp; Live</span>
+                  <Layers className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden xl:inline">Networks &amp; Live</span>
+                  <span className="xl:hidden">Hubs</span>
                 </Link>
               </nav>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs text-slate-300 transition hover:border-violet-500/50 hover:bg-white/[0.06] hover:text-white"
+                className="flex shrink-0 items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-xs text-slate-300 transition hover:border-violet-500/50 hover:bg-white/[0.08] hover:text-white whitespace-nowrap"
               >
-                <Search className="h-3.5 w-3.5 text-violet-400" />
+                <Search className="h-3.5 w-3.5 shrink-0 text-violet-400" />
                 <span className="hidden sm:inline">Search</span>
-                <kbd className="hidden md:inline-flex items-center rounded border border-white/10 bg-black/40 px-1.5 py-0.5 font-mono-tech text-[10px] text-slate-400">
+                <kbd className="hidden xl:inline-flex items-center rounded border border-white/10 bg-black/40 px-1.5 py-0.5 font-mono-tech text-[10px] text-slate-400 whitespace-nowrap">
                   Ctrl K
                 </kbd>
               </button>
@@ -181,9 +182,9 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setPartyModalOpen(true)}
-                className="hidden sm:flex items-center gap-1.5 rounded-full border border-violet-500/35 bg-violet-600/15 px-3 py-1.5 text-xs font-medium text-violet-200 transition hover:bg-violet-600/30 hover:text-white"
+                className="hidden sm:flex shrink-0 items-center gap-1.5 rounded-full border border-violet-500/35 bg-violet-600/15 px-3 py-1.5 text-xs font-medium text-violet-200 transition hover:bg-violet-600/30 hover:text-white whitespace-nowrap"
               >
-                <Users className="h-3.5 w-3.5 text-violet-300" />
+                <Users className="h-3.5 w-3.5 shrink-0 text-violet-300" />
                 <span>Party</span>
               </button>
 
@@ -192,7 +193,7 @@ export function Navbar() {
                 onClick={() => setInsightsOpen(true)}
                 aria-label="Watch Insights"
                 title="Watch Insights & Backup"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-slate-300 transition hover:border-violet-500/50 hover:text-white"
+                className="hidden xl:flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] text-slate-300 transition hover:border-violet-500/50 hover:text-white"
               >
                 <BarChart3 className="h-4 w-4" />
               </button>
@@ -202,7 +203,7 @@ export function Navbar() {
                 onClick={() => setShortcutsOpen(true)}
                 aria-label="Keyboard Shortcuts"
                 title="Keyboard Shortcuts (?)"
-                className="hidden sm:flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-slate-300 transition hover:border-violet-500/50 hover:text-white"
+                className="hidden xl:flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] text-slate-300 transition hover:border-violet-500/50 hover:text-white"
               >
                 <Keyboard className="h-4 w-4" />
               </button>
