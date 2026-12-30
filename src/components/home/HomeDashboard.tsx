@@ -119,10 +119,9 @@ export function HomeDashboard({
       )}
 
       <div className="mx-auto mt-8 max-w-[1440px] space-y-12 px-4 sm:px-6 lg:px-8">
-        {/* Quick Hub Pills */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link
-            href="/networks"
+            href="/streamix/networks"
             className="surface-card group flex items-center justify-between rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
           >
             <div className="flex items-center gap-3">
@@ -138,7 +137,7 @@ export function HomeDashboard({
           </Link>
 
           <Link
-            href="/anime"
+            href="/streamix/anime"
             className="surface-card group flex items-center justify-between rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
           >
             <div className="flex items-center gap-3">
@@ -147,14 +146,14 @@ export function HomeDashboard({
               </div>
               <div>
                 <p className="font-display text-sm font-bold text-white">Anime Hub</p>
-                <p className="text-xs text-slate-400">MAL ID mapping, Sub & Dub</p>
+                <p className="text-xs text-slate-400">MAL ID mapping, Sub &amp; Dub</p>
               </div>
             </div>
             <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:text-violet-300" />
           </Link>
 
           <Link
-            href="/live"
+            href="/streamix/live"
             className="surface-card group flex items-center justify-between rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
           >
             <div className="flex items-center gap-3">
@@ -162,15 +161,15 @@ export function HomeDashboard({
                 <Radio className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-display text-sm font-bold text-white">Live & Sports</p>
-                <p className="text-xs text-slate-400">StreamBetter channels & events</p>
+                <p className="font-display text-sm font-bold text-white">Live &amp; Sports</p>
+                <p className="text-xs text-slate-400">StreamBetter channels &amp; events</p>
               </div>
             </div>
             <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:text-violet-300" />
           </Link>
 
           <Link
-            href="/discover"
+            href="/streamix/discover"
             className="surface-card group flex items-center justify-between rounded-2xl p-4 transition hover:border-violet-500/50 hover:bg-violet-950/20"
           >
             <div className="flex items-center gap-3">
@@ -194,7 +193,7 @@ export function HomeDashboard({
           title="Trending Today"
           subtitle="Real-time global cinema and series momentum"
           items={heroItems}
-          viewAllHref="/discover"
+          viewAllHref="/streamix/discover"
         />
 
         <MediaRail
@@ -209,7 +208,7 @@ export function HomeDashboard({
           subtitle="Japanese animation with automatic MAL Sub/Dub routing"
           items={animeItems}
           forcedType="anime"
-          viewAllHref="/anime"
+          viewAllHref="/streamix/anime"
         />
 
         <MediaRail
@@ -217,7 +216,7 @@ export function HomeDashboard({
           subtitle="Fresh releases ready across all 10 providers"
           items={recentItems}
           forcedType="movie"
-          viewAllHref="/movies"
+          viewAllHref="/streamix/movies"
         />
 
         <MediaRail
@@ -225,7 +224,7 @@ export function HomeDashboard({
           subtitle="Highest-rated cinema classics and modern masterpieces"
           items={topRatedItems}
           forcedType="movie"
-          viewAllHref="/discover?sort=vote_average.desc"
+          viewAllHref="/streamix/discover?sort=vote_average.desc"
         />
 
         <MediaRail
@@ -233,7 +232,7 @@ export function HomeDashboard({
           subtitle="Curated genre showcase"
           items={sciFiItems}
           forcedType="movie"
-          viewAllHref="/discover?genre=878"
+          viewAllHref="/streamix/discover?genre=878"
         />
       </div>
     </div>

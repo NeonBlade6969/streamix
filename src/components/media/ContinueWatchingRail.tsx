@@ -21,7 +21,7 @@ export function ContinueWatchingRail() {
             Continue Watching
           </h2>
           <p className="mt-0.5 text-xs text-slate-400">
-            Synced automatically across VidLink, StreamBetter & VidAPI
+            Synced automatically across VidLink, StreamBetter &amp; VidAPI
           </p>
         </div>
       </div>
@@ -30,10 +30,10 @@ export function ContinueWatchingRail() {
         {continueWatching.map((item) => {
           const isSeries = item.mediaType === "tv" || item.mediaType === "anime";
           const href = isSeries
-            ? `/watch/tv/${item.id}?s=${item.season || 1}&e=${item.episode || 1}${
+            ? `/streamix/watch/tv/${item.id}?s=${item.season || 1}&e=${item.episode || 1}${
                 item.mediaType === "anime" ? "&anime=1" : ""
               }&t=${Math.floor(item.progressSeconds)}&provider=${item.providerId}`
-            : `/watch/movie/${item.id}?t=${Math.floor(item.progressSeconds)}&provider=${item.providerId}`;
+            : `/streamix/watch/movie/${item.id}?t=${Math.floor(item.progressSeconds)}&provider=${item.providerId}`;
 
           const remaining = Math.max(
             0,

@@ -80,9 +80,9 @@ export function CommandSearchModal() {
   }, [debounced, searchData, trendingData, preferences.safeMode]);
 
   const getItemHref = (item: TmdbMediaItem) => {
-    if (item.media_type === "person") return `/person/${item.id}`;
-    if (item.media_type === "tv") return `/tv/${item.id}`;
-    return `/movie/${item.id}`;
+    if (item.media_type === "person") return `/streamix/person/${item.id}`;
+    if (item.media_type === "tv") return `/streamix/tv/${item.id}`;
+    return `/streamix/movie/${item.id}`;
   };
 
   const navigateToItem = (item: TmdbMediaItem) => {
