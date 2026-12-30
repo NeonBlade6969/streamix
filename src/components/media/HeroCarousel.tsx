@@ -83,8 +83,8 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
 
   const watchHref =
     mediaRoute === "tv"
-      ? `/watch/tv/${activeItem.id}?s=1&e=1${isAnime ? "&anime=1" : ""}`
-      : `/watch/movie/${activeItem.id}${isAnime ? "?anime=1" : ""}`;
+      ? `/streamix/watch/tv/${activeItem.id}?s=1&e=1${isAnime ? "&anime=1" : ""}`
+      : `/streamix/watch/movie/${activeItem.id}${isAnime ? "?anime=1" : ""}`;
 
   const handleWatchTogether = () => {
     const code = generateRoomCode();
@@ -95,8 +95,8 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
     });
     router.push(
       mediaRoute === "tv"
-        ? `/watch/tv/${activeItem.id}?s=1&e=1&room=${code}${isAnime ? "&anime=1" : ""}`
-        : `/watch/movie/${activeItem.id}?room=${code}${isAnime ? "&anime=1" : ""}`
+        ? `/streamix/watch/tv/${activeItem.id}?s=1&e=1&room=${code}${isAnime ? "&anime=1" : ""}`
+        : `/streamix/watch/movie/${activeItem.id}?room=${code}${isAnime ? "&anime=1" : ""}`
     );
   };
 
@@ -250,7 +250,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
               </button>
 
               <Link
-                href={`/${mediaRoute}/${activeItem.id}`}
+                href={`/streamix/${mediaRoute}/${activeItem.id}`}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-black/50 px-3.5 py-3 text-sm font-medium text-slate-200 backdrop-blur-md transition hover:border-white/30 hover:text-white"
               >
                 <Info className="h-4 w-4" />

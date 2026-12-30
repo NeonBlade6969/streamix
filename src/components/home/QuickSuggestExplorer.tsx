@@ -201,7 +201,7 @@ export function QuickSuggestExplorer() {
           : format === "anime-movie"
           ? "?anime=1"
           : "";
-      router.push(`/${type}/${pick.id}${suffix}`);
+      router.push(`/streamix/${type}/${pick.id}${suffix}`);
       return;
     }
     setShuffleSeed((s) => (s % 4) + 1);
@@ -209,7 +209,6 @@ export function QuickSuggestExplorer() {
 
   return (
     <section className="space-y-6">
-      {/* Interactive Mood & Format Suggestion Picker */}
       <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0C0C12] p-5 sm:p-6">
         <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-violet-600/15 blur-[90px]" />
 
@@ -217,7 +216,7 @@ export function QuickSuggestExplorer() {
           <div>
             <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-violet-500/35 bg-violet-600/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-violet-200">
               <Sparkles className="h-3 w-3" />
-              Mood & Format Finder
+              Mood &amp; Format Finder
             </div>
             <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
               What do you feel like watching?
@@ -225,7 +224,6 @@ export function QuickSuggestExplorer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Format Switcher Pills */}
             <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-white/[0.08] bg-black/50 p-1">
               {FORMAT_OPTIONS.map((opt) => {
                 const Icon = opt.icon;
@@ -278,7 +276,6 @@ export function QuickSuggestExplorer() {
           </div>
         </div>
 
-        {/* Genre / Mood Selector Pills */}
         <div className="relative z-10 mt-4 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {MOOD_GENRES.map((genre) => {
             const Icon = genre.icon;
@@ -312,7 +309,6 @@ export function QuickSuggestExplorer() {
           })}
         </div>
 
-        {/* Matching Suggestions Carousel Grid */}
         <motion.div
           key={`${format}-${moodId}-${shuffleSeed}`}
           initial={{ opacity: 0, y: 6 }}
@@ -334,7 +330,6 @@ export function QuickSuggestExplorer() {
         </motion.div>
       </div>
 
-      {/* Streaming Platforms Quick Browse Strip */}
       <div className="rounded-3xl border border-white/[0.07] bg-[#0C0C12] p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
@@ -346,7 +341,7 @@ export function QuickSuggestExplorer() {
             </p>
           </div>
           <Link
-            href="/networks"
+            href="/streamix/networks"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-violet-300 transition hover:border-violet-500/50 hover:text-white"
           >
             All Platforms
@@ -358,7 +353,7 @@ export function QuickSuggestExplorer() {
           {STREAMING_NETWORKS.map((net) => (
             <Link
               key={net.id}
-              href={`/networks?service=${encodeURIComponent(net.id)}`}
+              href={`/streamix/networks?service=${encodeURIComponent(net.id)}`}
               className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.07] bg-black/45 p-3.5 transition-transform duration-200 hover:-translate-y-0.5 hover:border-violet-500/45"
             >
               <div
