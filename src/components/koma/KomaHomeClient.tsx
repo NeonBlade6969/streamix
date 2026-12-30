@@ -14,6 +14,7 @@ import {
   X,
   Clock,
   Sparkles,
+  RotateCcw,
 } from "lucide-react";
 import type { MangaListResponse, MangaSearchResponse } from "@/lib/mangahook";
 import { getKomaHistory, komaImageSrc, KomaHistoryEntry } from "@/lib/koma-history";
@@ -47,11 +48,14 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
   }, [searchInput]);
 
   const isSearching = debouncedQuery.length >= 2;
+  const hasInitialList =
+    initialData.mangaList && initialData.mangaList.length > 0;
 
   const {
     data: listData,
     isFetching: loadingList,
     isError: listError,
+    refetch: refetchList,
   } = useQuery<MangaListResponse>({
     queryKey: ["koma-list", type, stateFilter, category, page],
     queryFn: async () => {
@@ -66,17 +70,23 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
       return res.json();
     },
     initialData:
-      page === 1 && type === "newest" && stateFilter === "all" && category === "all"
+      hasInitialList &&
+      page === 1 &&
+      type === "newest" &&
+      stateFilter === "all" &&
+      category === "all"
         ? initialData
         : undefined,
     enabled: !isSearching,
     staleTime: 1000 * 60 * 5,
+    retry: 2,
   });
 
   const {
     data: searchData,
     isFetching: loadingSearch,
     isError: searchError,
+    refetch: refetchSearch,
   } = useQuery<MangaSearchResponse>({
     queryKey: ["koma-search", debouncedQuery, page],
     queryFn: async () => {
@@ -88,6 +98,7 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
     },
     enabled: isSearching,
     staleTime: 1000 * 60 * 5,
+    retry: 1,
   });
 
   const items = isSearching
@@ -112,31 +123,39 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
   ];
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <section className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-[#0B0B12] p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-rose-600/15 blur-[100px]" />
+    <div className="mx-auto max-w-[1440px] space-y-7 px-4 py-8 sm:px-6 lg:px-8">
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0B0B12] p-6 sm:p-8"
+      >
+        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-rose-600/18 blur-[110px]" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-72 rounded-full bg-pink-600/10 blur-[100px]" />
+
         <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-600/15 px-2.5 py-0.5 font-mono-tech text-[11px] font-semibold text-rose-200">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-600/15 px-3 py-1 font-mono-tech text-[11px] font-semibold text-rose-200">
               <Sparkles className="h-3 w-3" />
-              MangaHook Powered
+              MangaHook + MangaDex Sync
             </div>
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
               Discover &amp; Read Manga
             </h1>
-            <p className="text-xs text-slate-400 sm:text-sm">
-              Clean, lag-free reading in Vertical Webtoon or Single Page mode.
+            <p className="max-w-xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+              Lag-free reading in Vertical Webtoon or Single Page mode with automatic
+              chapter tracking and instant search.
             </p>
           </div>
 
-          <div className="relative w-full lg:w-96">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <div className="relative w-full lg:w-[400px]">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search manga titles (e.g. Attack on Titan)..."
-              className="w-full rounded-2xl border border-white/10 bg-black/50 py-3 pl-10 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-rose-500/60 focus:outline-none"
+              placeholder="Search manga (e.g. Berserk, Naruto)..."
+              className="w-full rounded-2xl border border-white/10 bg-black/55 py-3.5 pl-11 pr-10 text-sm text-white placeholder:text-slate-500 transition focus:border-rose-500/60 focus:bg-black/75 focus:outline-none"
             />
             {searchInput && (
               <button
@@ -150,10 +169,15 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
             )}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {history.length > 0 && !isSearching && (
-        <section className="space-y-3">
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.26, delay: 0.05 }}
+          className="space-y-3"
+        >
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-rose-400" />
             <h2 className="font-display text-lg font-bold text-white">
@@ -167,7 +191,7 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
                 href={`/koma/manga/${encodeURIComponent(item.mangaId)}/${encodeURIComponent(
                   item.chapterId
                 )}`}
-                className="group flex w-64 shrink-0 items-center gap-3 rounded-2xl border border-white/[0.07] bg-[#0B0B12] p-2.5 transition hover:border-rose-500/50"
+                className="group flex w-64 shrink-0 items-center gap-3 rounded-2xl border border-white/[0.07] bg-[#0B0B12] p-2.5 transition-all hover:-translate-y-0.5 hover:border-rose-500/50 hover:shadow-[0_8px_24px_rgba(244,63,94,0.16)]"
               >
                 <img
                   src={komaImageSrc(item.imageUrl)}
@@ -185,84 +209,114 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
               </Link>
             ))}
           </div>
-        </section>
+        </motion.section>
       )}
 
       {!isSearching && (
-        <section className="space-y-3">
+        <section className="space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.02] p-1">
-              {types.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    setType(t.id);
-                    setPage(1);
-                  }}
-                  className={cn(
-                    "rounded-full px-3.5 py-1.5 text-xs font-medium transition",
-                    type === t.id
-                      ? "bg-rose-600 text-white shadow-sm shadow-rose-600/30"
-                      : "text-slate-400 hover:text-white"
-                  )}
-                >
-                  {t.type}
-                </button>
-              ))}
+              {types.map((t) => {
+                const active = type === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setType(t.id);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      "relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors",
+                      active ? "text-white" : "text-slate-400 hover:text-white"
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="koma-type-pill"
+                        transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                        className="absolute inset-0 rounded-full bg-rose-600 shadow-sm shadow-rose-600/35"
+                      />
+                    )}
+                    <span className="relative z-10">{t.type}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.02] p-1">
-              {states.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setStateFilter(s.id);
-                    setPage(1);
-                  }}
-                  className={cn(
-                    "rounded-full px-3 py-1.5 text-xs font-medium transition",
-                    stateFilter === s.id
-                      ? "bg-white/10 text-white"
-                      : "text-slate-400 hover:text-white"
-                  )}
-                >
-                  {s.type}
-                </button>
-              ))}
+              {states.map((s) => {
+                const active = stateFilter === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setStateFilter(s.id);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      "relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
+                      active ? "text-white" : "text-slate-400 hover:text-white"
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="koma-state-pill"
+                        transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                        className="absolute inset-0 rounded-full bg-white/12 border border-white/15"
+                      />
+                    )}
+                    <span className="relative z-10">{s.type}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => {
-                  setCategory(cat.id);
-                  setPage(1);
-                }}
-                className={cn(
-                  "shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition",
-                  category === cat.id
-                    ? "border-rose-500/60 bg-rose-600/20 text-rose-200"
-                    : "border-white/[0.07] bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-white"
-                )}
-              >
-                {cat.type}
-              </button>
-            ))}
+          <div className="relative">
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1 pr-10">
+              {categories.map((cat) => {
+                const active = category === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setCategory(cat.id);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      "relative shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                      active
+                        ? "border-rose-500/60 text-rose-100"
+                        : "border-white/[0.07] bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-white"
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="koma-cat-pill"
+                        transition={{ type: "spring", stiffness: 520, damping: 35, mass: 0.7 }}
+                        className="absolute inset-0 rounded-full bg-rose-600/25"
+                      />
+                    )}
+                    <span className="relative z-10">{cat.type}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#050507] to-transparent" />
           </div>
         </section>
       )}
 
       {loading && items.length === 0 ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <div key={i} className="space-y-2">
-              <div className="skeleton-shimmer aspect-[2/3] w-full rounded-2xl" />
-              <div className="skeleton-shimmer h-4 w-3/4 rounded" />
+          {Array.from({ length: 18 }).map((_, i) => (
+            <div key={i} className="space-y-2.5">
+              <div className="skeleton-shimmer aspect-[2/3] w-full rounded-2xl border border-white/[0.06]" />
+              <div className="skeleton-shimmer h-3.5 w-4/5 rounded-md" />
+              <div className="skeleton-shimmer h-2.5 w-1/2 rounded-md" />
             </div>
           ))}
         </div>
@@ -270,45 +324,83 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
         <div className="rounded-3xl border border-rose-500/25 bg-[#0B0B12] p-12 text-center">
           <BookOpen className="mx-auto h-10 w-10 text-rose-400/70" />
           <p className="mt-3 font-display text-lg font-bold text-white">
-            Could not reach MangaHook source
+            Could not reach manga catalog
           </p>
           <p className="mt-1 text-xs text-slate-400">
-            Try refreshing or searching for another title.
+            Upstream servers may be busy. Retry below.
           </p>
+          <button
+            type="button"
+            onClick={() => (isSearching ? refetchSearch() : refetchList())}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Retry
+          </button>
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-3xl border border-white/[0.07] bg-[#0B0B12] p-12 text-center">
-          <p className="font-display text-lg font-bold text-white">No manga found</p>
+          <BookOpen className="mx-auto h-10 w-10 text-slate-600" />
+          <p className="mt-3 font-display text-lg font-bold text-white">No manga found</p>
           <p className="mt-1 text-xs text-slate-400">
             Try another keyword or reset your filters.
           </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchInput("");
+              setCategory("all");
+              setStateFilter("all");
+              setType("newest");
+              setPage(1);
+            }}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-rose-500/50 hover:text-white"
+          >
+            Reset Filters
+          </button>
         </div>
       ) : (
-        <div
+        <motion.div
+          key={`${type}-${stateFilter}-${category}-${page}-${debouncedQuery}`}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           className={cn(
             "grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 transition-opacity duration-200",
             loading ? "opacity-60" : "opacity-100"
           )}
         >
-          {items.map((manga) => {
+          {items.map((manga, idx) => {
             const href = `/koma/manga/${encodeURIComponent(manga.id)}`;
             return (
               <motion.div
                 key={manga.id}
-                whileHover={{ y: -4, scale: 1.02 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.22,
+                  delay: Math.min(idx * 0.018, 0.25),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={{ y: -5, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 380, damping: 26 }}
                 onMouseEnter={() => router.prefetch(href)}
               >
                 <Link href={href} prefetch className="group block">
-                  <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0B0B12] transition-all duration-200 group-hover:border-rose-500/70 group-hover:shadow-[0_12px_32px_rgba(244,63,94,0.22)]">
-                    <img
-                      src={komaImageSrc(manga.image)}
-                      alt={manga.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#050507] to-transparent" />
+                  <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0B0B12] transition-all duration-200 group-hover:border-rose-500/70 group-hover:shadow-[0_14px_34px_rgba(244,63,94,0.24)]">
+                    {manga.image ? (
+                      <img
+                        src={komaImageSrc(manga.image)}
+                        alt={manga.title}
+                        loading={idx < 6 ? "eager" : "lazy"}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-950/40 to-slate-950 p-4 text-center">
+                        <BookOpen className="h-8 w-8 text-rose-400/50" />
+                      </div>
+                    )}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#050507] via-[#050507]/60 to-transparent" />
 
                     {manga.view && (
                       <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/75 px-2 py-0.5 font-mono-tech text-[10px] text-slate-200 backdrop-blur-md">
@@ -318,20 +410,20 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
                     )}
 
                     {manga.chapter && (
-                      <span className="absolute bottom-2 left-2 right-2 truncate font-mono-tech text-[10px] font-semibold text-rose-200">
+                      <span className="absolute bottom-2.5 left-2.5 right-2.5 truncate font-mono-tech text-[10px] font-semibold text-rose-200">
                         {manga.chapter}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="mt-2 truncate text-sm font-medium text-slate-100 transition-colors group-hover:text-rose-300">
+                  <h3 className="mt-2.5 truncate text-sm font-medium text-slate-100 transition-colors group-hover:text-rose-300">
                     {manga.title}
                   </h3>
                 </Link>
               </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       )}
 
       {totalPages > 1 && (
@@ -339,8 +431,11 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
           <button
             type="button"
             disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-[#0B0B12] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-rose-500/50 disabled:opacity-40"
+            onClick={() => {
+              setPage((p) => Math.max(1, p - 1));
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-[#0B0B12] px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-rose-500/50 disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
             Prev
@@ -351,8 +446,11 @@ export function KomaHomeClient({ initialData }: KomaHomeClientProps) {
           <button
             type="button"
             disabled={page >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
-            className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-[#0B0B12] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-rose-500/50 disabled:opacity-40"
+            onClick={() => {
+              setPage((p) => p + 1);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-[#0B0B12] px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-rose-500/50 disabled:opacity-40"
           >
             Next
             <ChevronRight className="h-4 w-4" />
