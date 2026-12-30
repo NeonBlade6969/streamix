@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Play, Bookmark, Check, Info, Star, Sparkles } from "lucide-react";
 import { TmdbMediaItem } from "@/types/media";
@@ -16,6 +17,7 @@ interface MediaCardProps {
 }
 
 export function MediaCard({ item, forcedType, className }: MediaCardProps) {
+  const router = useRouter();
   const { preferences, toggleWatchlist, watchlist } = useStreamixStore();
   const { pushToast } = useUiStore();
 
@@ -34,9 +36,9 @@ export function MediaCard({ item, forcedType, className }: MediaCardProps) {
 
   const watchHref =
     routeType === "tv"
-      ? `/watch/tv/${item.id}?s=1&e=1${isAnime ? "&anime=1" : ""}`
-      : `/watch/movie/${item.id}${isAnime ? "?anime=1" : ""}`;
-  const detailHref = `/${routeType}/${item.id}`;
+      ? `/streamix/watch/tv/${item.id}?s=1&e=1${isAnime ? "&anime=1" : ""}`
+      : `/streamix/watch/movie/${item.id}${isAnime ? "?anime=1" : ""}`;
+  const detailHref = `/streamix/${routeType}/${item.id}`;
 
   const handleToggleWatchlist = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -60,16 +62,18 @@ export function MediaCard({ item, forcedType, className }: MediaCardProps) {
 
   return (
     <motion.div
-      whileHover={{ scale: 1.04 }}
-      transition={{ type: "spring", stiffness: 360, damping: 24 }}
+      whileHover={{ y: -4, scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 380, damping: 26 }}
+      onMouseEnter={() => router.prefetch(detailHref)}
       className={cn(
         "group relative shrink-0",
         preferences.gridDensity === "compact" ? "w-36 sm:w-40" : "w-44 sm:w-48",
         className
       )}
     >
-      <Link href={detailHref} className="block">
-        <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0C0C12] transition-colors duration-200 group-hover:border-violet-500/70 group-hover:shadow-[0_0_28px_rgba(124,58,237,0.3)]">
+      <Link href={detailHref} prefetch className="block">
+        <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0C0C12] transition-all duration-200 group-hover:border-violet-500/70 group-hover:shadow-[0_12px_32px_rgba(124,58,237,0.28)]">
           <img
             src={tmdbImage(item.poster_path, "w500")}
             alt={title}
@@ -103,14 +107,18 @@ export function MediaCard({ item, forcedType, className }: MediaCardProps) {
 
           <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#050507] via-[#050507]/55 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
             <div className="flex items-center gap-1.5">
-              <Link
-                href={watchHref}
-                onClick={(e) => e.stopPropagation()}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  router.push(watchHref);
+                }}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-violet-600 py-2 text-xs font-semibold text-white shadow-lg shadow-violet-600/30 transition hover:bg-violet-500"
               >
                 <Play className="h-3.5 w-3.5 fill-white" />
                 Play
-              </Link>
+              </button>
               <button
                 type="button"
                 onClick={handleToggleWatchlist}
@@ -128,13 +136,18 @@ export function MediaCard({ item, forcedType, className }: MediaCardProps) {
                   <Bookmark className="h-3.5 w-3.5" />
                 )}
               </button>
-              <Link
-                href={detailHref}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  router.push(detailHref);
+                }}
                 aria-label="More Info"
                 className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-black/65 text-slate-200 transition hover:border-violet-400 hover:text-white"
               >
                 <Info className="h-3.5 w-3.5" />
-              </Link>
+              </button>
             </div>
           </div>
         </div>
@@ -144,7 +157,7 @@ export function MediaCard({ item, forcedType, className }: MediaCardProps) {
             {title}
           </h3>
           <p className="mt-0.5 font-mono-tech text-[11px] text-slate-500">
-            {year || "TBA"} {routeType === "tv" ? "TV" : "Film"}
+            {year || "TBA"} · {routeType === "tv" ? "TV" : "Film"}
           </p>
         </div>
       </Link>
