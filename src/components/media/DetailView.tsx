@@ -13,8 +13,6 @@ import {
   Heart,
   Film,
   Star,
-  Clock,
-  Calendar,
   CheckCircle2,
   FolderPlus,
   X,
@@ -32,6 +30,11 @@ import { useStreamixStore, useUiStore } from "@/store/useStreamixStore";
 import { cn, formatRuntimeMinutes, generateRoomCode } from "@/lib/utils";
 import { MediaRail } from "./MediaRail";
 import { EpisodeListSkeleton } from "./Skeletons";
+import {
+  AnimatedNumber,
+  ScrollProgressBar,
+  ScrollReveal,
+} from "@/components/ui/MotionPrimitives";
 
 interface DetailViewProps {
   mediaType: "movie" | "tv";
@@ -171,6 +174,8 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
 
   return (
     <div className="pb-16">
+      <ScrollProgressBar />
+      {/* Full Backdrop Banner */}
       <section className="relative min-h-[520px] overflow-hidden border-b border-white/[0.07]">
         <div className="violet-bloom pointer-events-none absolute inset-0 z-[1]" />
         <img
@@ -186,6 +191,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/45 to-black/30" />
 
         <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-end lg:px-8 lg:py-16">
+          {/* Poster */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -199,6 +205,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
             />
           </motion.div>
 
+          {/* Core Info */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -215,7 +222,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
               {detail.vote_average > 0 && (
                 <span className="inline-flex items-center gap-1 font-mono-tech font-semibold text-white">
                   <Star className="h-3.5 w-3.5 fill-violet-400 text-violet-400" />
-                  {detail.vote_average.toFixed(1)}
+                  <AnimatedNumber value={detail.vote_average} decimals={1} />
                 </span>
               )}
               {releaseDate && (
@@ -279,6 +286,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
               {detail.overview}
             </p>
 
+            {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <Link
                 href={watchHref}
@@ -343,6 +351,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
                 <Heart className={cn("h-4 w-4", isFav && "fill-rose-400")} />
               </button>
 
+              {/* Add to Collection Dropdown */}
               <div className="relative">
                 <button
                   type="button"
@@ -439,7 +448,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
                   className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-4 py-3 text-sm font-medium text-slate-200 transition hover:border-violet-400 hover:text-white"
                 >
                   <Film className="h-4 w-4 text-violet-400" />
-                  Trailers &amp; Clips
+                  Trailers & Clips
                 </button>
               )}
             </div>
@@ -448,12 +457,13 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
       </section>
 
       <div className="mx-auto mt-10 max-w-[1440px] space-y-14 px-4 sm:px-6 lg:px-8">
+        {/* Interactive Season & Episode Selector (TV) */}
         {isTv && playableSeasons.length > 0 && (
           <section className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-xl font-bold text-white">
-                  Seasons &amp; Episodes
+                  Seasons & Episodes
                 </h2>
                 <p className="text-xs text-slate-400">
                   Click any episode to launch playback immediately
@@ -572,6 +582,7 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
           </section>
         )}
 
+        {/* Franchise Collection (Chronological) */}
         {sortedCollectionParts.length > 0 && franchiseCollection && (
           <MediaRail
             title={franchiseCollection.name}
@@ -581,52 +592,59 @@ export function DetailView({ mediaType, detail }: DetailViewProps) {
           />
         )}
 
+        {/* Cast Carousel */}
         {detail.credits?.cast && detail.credits.cast.length > 0 && (
-          <section className="space-y-3.5">
-            <div>
-              <h2 className="font-display text-xl font-bold text-white">
-                Top Cast
-              </h2>
-              <p className="text-xs text-slate-400">
-                Select any actor to explore their full filmography
-              </p>
-            </div>
-            <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
-              {detail.credits.cast.slice(0, 18).map((person) => (
-                <Link
-                  key={`${person.id}-${person.character}`}
-                  href={`/streamix/person/${person.id}`}
-                  className="group w-32 shrink-0 space-y-2 sm:w-36"
-                >
-                  <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0C0C12] transition group-hover:border-violet-500/60">
-                    <img
-                      src={tmdbImage(person.profile_path, "w342")}
-                      alt={person.name}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                  <div>
-                    <p className="truncate text-xs font-semibold text-white group-hover:text-violet-300">
-                      {person.name}
-                    </p>
-                    <p className="truncate text-[11px] text-slate-500">
-                      {person.character}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
+          <ScrollReveal>
+            <section className="space-y-3.5">
+              <div>
+                <h2 className="font-display text-xl font-bold text-white">
+                  Top Cast
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Select any actor to explore their full filmography
+                </p>
+              </div>
+              <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
+                {detail.credits.cast.slice(0, 18).map((person) => (
+                  <Link
+                    key={`${person.id}-${person.character}`}
+                    href={`/streamix/person/${person.id}`}
+                    className="group w-32 shrink-0 space-y-2 sm:w-36"
+                  >
+                    <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0C0C12] transition group-hover:border-violet-500/60">
+                      <img
+                        src={tmdbImage(person.profile_path, "w342")}
+                        alt={person.name}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <div>
+                      <p className="truncate text-xs font-semibold text-white group-hover:text-violet-300">
+                        {person.name}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-500">
+                        {person.character}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </ScrollReveal>
         )}
 
-        <MediaRail
-          title="More Like This"
-          subtitle="Recommended titles based on tone and genre"
-          items={recommendations}
-          forcedType={isTv ? "tv" : "movie"}
-        />
+        {/* Recommendations */}
+        <ScrollReveal delay={0.05}>
+          <MediaRail
+            title="More Like This"
+            subtitle="Recommended titles based on tone and genre"
+            items={recommendations}
+            forcedType={isTv ? "tv" : "movie"}
+          />
+        </ScrollReveal>
       </div>
 
+      {/* Trailers & Clips Lightbox Modal */}
       <AnimatePresence>
         {trailerOpen && trailers[activeTrailerIdx] && (
           <motion.div

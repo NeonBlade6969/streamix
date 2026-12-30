@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { fetchMangaDetail } from "@/lib/mangahook";
 import { MangaDetailClient } from "@/components/koma/MangaDetailClient";
 
@@ -15,7 +14,15 @@ export default async function KomaMangaDetailPage({
   try {
     const detail = await fetchMangaDetail(decodedId);
     return <MangaDetailClient mangaId={decodedId} detail={detail} />;
-  } catch {
-    notFound();
+  } catch (err) {
+    return (
+      <MangaDetailClient
+        mangaId={decodedId}
+        detail={null}
+        errorMessage={
+          err instanceof Error ? err.message : "Could not load manga details"
+        }
+      />
+    );
   }
 }

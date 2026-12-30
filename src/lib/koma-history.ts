@@ -11,6 +11,11 @@ const STORAGE_KEY = "koma-reading-history-v1";
 
 export function komaImageSrc(url?: string): string {
   if (!url) return "";
+  // MangaDex covers and MangaDex@Home nodes allow direct browser loading with no-referrer,
+  // whereas server-side proxy requests from datacenter IPs receive 403 Forbidden.
+  if (url.includes("mangadex.org") || url.includes("mangadex.network")) {
+    return url;
+  }
   return `/api/koma/image?url=${encodeURIComponent(url)}`;
 }
 

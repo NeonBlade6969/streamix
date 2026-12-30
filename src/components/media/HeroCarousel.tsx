@@ -23,6 +23,7 @@ import { getBestLogoPath, isAnimeItem, tmdbFetch, tmdbImage } from "@/lib/tmdb";
 import { useStreamixStore, useUiStore } from "@/store/useStreamixStore";
 import { generateRoomCode, cn } from "@/lib/utils";
 import { QualityTagSvg } from "@/components/ui/BrandIcons";
+import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 
 interface HeroCarouselProps {
   items: TmdbMediaItem[];
@@ -125,8 +126,10 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
+      {/* Ambient Violet Glow Behind Hero */}
       <div className="violet-bloom pointer-events-none absolute inset-0 z-[1]" />
 
+      {/* Backdrop / Trailer Layer */}
       <AnimatePresence mode="wait">
         <motion.div
           key={`${activeItem.id}-${trailerMode ? "trailer" : "img"}`}
@@ -157,11 +160,13 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
             />
           )}
 
+          {/* Cinematic Obsidian Gradients */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/75 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/35 to-black/30" />
         </motion.div>
       </AnimatePresence>
 
+      {/* Content Overlay */}
       <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-4 pb-12 sm:px-6 lg:px-8 lg:pb-16">
         <AnimatePresence mode="wait">
           <motion.div
@@ -172,12 +177,18 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
             transition={{ duration: 0.3 }}
             className="max-w-2xl space-y-4"
           >
+            {/* Metadata Pills */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/40 bg-violet-600/20 px-3 py-1 font-medium text-violet-200 backdrop-blur-md">
                 <Star className="h-3.5 w-3.5 fill-violet-400 text-violet-400" />
-                {activeItem.vote_average > 0
-                  ? `${Math.round(activeItem.vote_average * 10)}% Match`
-                  : "Featured"}
+                {activeItem.vote_average > 0 ? (
+                  <AnimatedNumber
+                    value={Math.round(activeItem.vote_average * 10)}
+                    suffix="% Match"
+                  />
+                ) : (
+                  "Featured"
+                )}
               </span>
               <QualityTagSvg label="MULTI-SOURCE" />
               {year && (
@@ -195,6 +206,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
               ))}
             </div>
 
+            {/* TMDB Logo or Typography Fallback */}
             {logoPath ? (
               <div className="max-w-md pt-1">
                 <img
@@ -213,6 +225,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
               {activeItem.overview}
             </p>
 
+            {/* Primary CTA Buttons */}
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <Link
                 href={watchHref}
@@ -286,6 +299,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
           </motion.div>
         </AnimatePresence>
 
+        {/* Carousel Indicators & Arrows */}
         <div className="mt-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
             {showcaseItems.map((item, idx) => (

@@ -107,6 +107,7 @@ const KAKALOT_MIRRORS = [
 
 const MANGADEX_API = "https://api.mangadex.org";
 
+// Official MangaDex genre/theme tag UUIDs for category filtering
 const MANGADEX_TAGS: Record<string, string> = {
   action: "391b0423-d847-456f-aff0-8b0cfc03066b",
   adventure: "87cc87cd-a395-47af-b27a-93258283bbc6",
@@ -185,6 +186,8 @@ async function fetchExternalMangaHook<T>(path: string): Promise<T | null> {
   }
 }
 
+// ---------- MangaDex Fallback Implementation ----------
+
 function pickLocalizedText(
   obj: Record<string, string> | undefined,
   fallback = ""
@@ -253,13 +256,14 @@ async function fetchMangaDexList(params: {
   qs.append("contentRating[]", "safe");
   qs.append("contentRating[]", "suggestive");
   qs.set("hasAvailableChapters", "true");
+  qs.append("availableTranslatedLanguage[]", "en");
 
   if (params.type === "topview") {
     qs.set("order[followedCount]", "desc");
   } else if (params.type === "latest") {
     qs.set("order[latestUploadedChapter]", "desc");
   } else {
-    qs.set("order[createdAt]", "desc");
+    qs.set("order[followedCount]", "desc");
   }
 
   if (params.state === "Completed") {
@@ -358,8 +362,9 @@ async function fetchMangaDexDetail(id: string): Promise<MangaDetailResponse> {
     .filter(Boolean);
 
   const chapterList: MangaChapterItem[] = [];
-  if (feedRes.ok) {
-    const feedJson = (await feedRes.json()) as {
+  const parseFeed = async (res: Response) => {
+    if (!res.ok) return;
+    const feedJson = (await res.json()) as {
       data: Array<{
         id: string;
         attributes: {
@@ -367,13 +372,14 @@ async function fetchMangaDexDetail(id: string): Promise<MangaDetailResponse> {
           title?: string | null;
           publishAt?: string;
           pages?: number;
+          externalUrl?: string | null;
         };
       }>;
     };
 
     const seen = new Set<string>();
     for (const ch of feedJson.data || []) {
-      if ((ch.attributes.pages ?? 1) === 0) continue;
+      if ((ch.attributes.pages ?? 0) === 0 || ch.attributes.externalUrl) continue;
       const chNum = ch.attributes.chapter || "";
       if (chNum && seen.has(chNum)) continue;
       if (chNum) seen.add(chNum);
@@ -392,6 +398,23 @@ async function fetchMangaDexDetail(id: string): Promise<MangaDetailResponse> {
           : "",
       });
     }
+  };
+
+  await parseFeed(feedRes);
+
+  // Fall back to any readable language if English has 0 non-external chapters
+  if (chapterList.length === 0) {
+    const anyLangRes = await fetchWithTimeout(
+      `${MANGADEX_API}/manga/${encodeURIComponent(
+        id
+      )}/feed?order[chapter]=desc&limit=100&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica`,
+      {
+        headers: { "User-Agent": "Stackify-Koma/1.0", Accept: "application/json" },
+        next: { revalidate: 300 },
+      },
+      8000
+    ).catch(() => null);
+    if (anyLangRes) await parseFeed(anyLangRes);
   }
 
   return {
@@ -500,6 +523,8 @@ async function searchMangaDex(
   };
 }
 
+// ---------- Public Unified API (MangaHook + Mangakakalot Mirrors + MangaDex Fallback) ----------
+
 export async function fetchMangaList(params: {
   page?: number;
   category?: string;
@@ -523,6 +548,7 @@ export async function fetchMangaList(params: {
   );
   if (external && external.mangaList?.length > 0) return external;
 
+  // Try active Mangakakalot mirrors first
   for (const baseUrl of KAKALOT_MIRRORS) {
     try {
       const url = `${baseUrl}/manga_list?type=${encodeURIComponent(

@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { fetchChapterDetails } from "@/lib/mangahook";
 import { ChapterReaderClient } from "@/components/koma/ChapterReaderClient";
 
@@ -22,7 +21,16 @@ export default async function KomaChapterPage({
         data={data}
       />
     );
-  } catch {
-    notFound();
+  } catch (err) {
+    return (
+      <ChapterReaderClient
+        mangaId={decodedId}
+        chapterId={decodedCh}
+        data={null}
+        errorMessage={
+          err instanceof Error ? err.message : "Could not load chapter pages"
+        }
+      />
+    );
   }
 }

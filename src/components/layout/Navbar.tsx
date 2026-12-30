@@ -104,6 +104,7 @@ export function Navbar() {
       >
         <div className="border-b border-white/[0.08] bg-[#050507]/95 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+            {/* Brand Mark + Stackify Switcher */}
             <div className="flex min-w-0 items-center gap-3">
               <Link
                 href="/"
@@ -122,6 +123,7 @@ export function Navbar() {
                 </span>
               </Link>
 
+              {/* Desktop Mode Switcher (responsive, zero overlap at 1024px+) */}
               <nav className="hidden lg:flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
                 {PRIMARY_NAV_ITEMS.map((item) => {
                   const isActive =
@@ -166,6 +168,7 @@ export function Navbar() {
               </nav>
             </div>
 
+            {/* Right Controls */}
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
@@ -208,6 +211,7 @@ export function Navbar() {
                 <Keyboard className="h-4 w-4" />
               </button>
 
+              {/* Interface Mode Popover */}
               <div className="relative">
                 <button
                   type="button"
@@ -349,6 +353,7 @@ export function Navbar() {
                 </AnimatePresence>
               </div>
 
+              {/* Active Profile Switcher */}
               {activeProfile && (
                 <div className="relative">
                   <button
@@ -373,7 +378,13 @@ export function Navbar() {
                     <span className="hidden xl:inline max-w-[80px] truncate">
                       {activeProfile.name}
                     </span>
-                    <ChevronDown className="h-3 w-3 text-slate-400" />
+                    <motion.span
+                      animate={{ rotate: profileMenuOpen ? 180 : 0 }}
+                      transition={{ type: "spring", stiffness: 450, damping: 30 }}
+                      className="inline-flex"
+                    >
+                      <ChevronDown className="h-3 w-3 text-slate-400" />
+                    </motion.span>
                   </button>
 
                   <AnimatePresence>
@@ -456,7 +467,7 @@ export function Navbar() {
                             className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-violet-500/50 hover:bg-violet-600/20 hover:text-white"
                           >
                             <UserPlus className="h-3.5 w-3.5 text-violet-300" />
-                            Manage &amp; Add Profiles
+                            Manage & Add Profiles
                           </button>
                         </div>
                       </motion.div>
@@ -465,17 +476,43 @@ export function Navbar() {
                 </div>
               )}
 
+              {/* Mobile Menu Toggle */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-label="Toggle Menu"
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-slate-300 lg:hidden"
               >
-                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                <AnimatePresence mode="wait" initial={false}>
+                  {mobileMenuOpen ? (
+                    <motion.span
+                      key="close"
+                      initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
+                      animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                      exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
+                      transition={{ duration: 0.14 }}
+                      className="inline-flex"
+                    >
+                      <X className="h-4 w-4" />
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="menu"
+                      initial={{ opacity: 0, rotate: 90, scale: 0.7 }}
+                      animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                      exit={{ opacity: 0, rotate: -90, scale: 0.7 }}
+                      transition={{ duration: 0.14 }}
+                      className="inline-flex"
+                    >
+                      <Menu className="h-4 w-4" />
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </button>
             </div>
           </div>
 
+          {/* Mobile Drawer */}
           <AnimatePresence>
             {mobileMenuOpen && (
               <motion.div
@@ -537,6 +574,7 @@ export function Navbar() {
         </div>
       </header>
 
+      {/* Watch Together Quick Modal */}
       <AnimatePresence>
         {partyModalOpen && (
           <motion.div

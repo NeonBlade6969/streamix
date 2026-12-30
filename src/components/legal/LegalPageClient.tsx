@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AnimatedText, ScrollProgressBar } from "@/components/ui/MotionPrimitives";
 
 export type LegalTabId = "tos" | "privacy" | "security" | "rules" | "dmca";
 
@@ -67,7 +68,8 @@ export function LegalPageClient({ initialTab = "tos" }: { initialTab?: LegalTabI
 
   return (
     <div className="min-h-screen bg-[#050507] text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#050507]/90 backdrop-blur-xl">
+      <ScrollProgressBar />
+      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#050507]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
@@ -101,6 +103,7 @@ export function LegalPageClient({ initialTab = "tos" }: { initialTab?: LegalTabI
       </header>
 
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+        {/* Tab Bar */}
         <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -131,6 +134,7 @@ export function LegalPageClient({ initialTab = "tos" }: { initialTab?: LegalTabI
           })}
         </div>
 
+        {/* Policy Body */}
         <motion.article
           key={activeTab}
           initial={{ opacity: 0, y: 10 }}
@@ -143,7 +147,7 @@ export function LegalPageClient({ initialTab = "tos" }: { initialTab?: LegalTabI
               Effective {currentMeta.updated}
             </p>
             <h1 className="font-display mt-1.5 text-3xl font-extrabold text-white">
-              {currentMeta.label}
+              <AnimatedText text={currentMeta.label} />
             </h1>
           </div>
 
